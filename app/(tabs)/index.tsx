@@ -1,98 +1,215 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
-
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import { StyleSheet, View, Text, ScrollView, TouchableOpacity } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+import { Ionicons } from '@expo/vector-icons';
 
 export default function HomeScreen() {
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
-      <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
-              />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+    <View style={styles.container}>
+      <StatusBar style="dark" />
+      
+      <ScrollView 
+        style={styles.scrollView}
+        contentContainerStyle={styles.scrollContent}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* Header */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.greeting}>Hello,</Text>
+            <Text style={styles.name}>Name</Text>
+          </View>
+        </View>
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+        {/* Today Section */}
+        <View style={styles.todaySection}>
+          <Text style={styles.todayText}>Today</Text>
+          <TouchableOpacity activeOpacity={0.7}>
+            <Ionicons name="refresh-outline" size={24} color="#7F8C8D" />
+          </TouchableOpacity>
+        </View>
+
+        {/* Health Metrics Grid */}
+        <View style={styles.metricsGrid}>
+          {/* Heart Rate Card */}
+          <View style={[styles.metricCard, styles.heartRateCard]}>
+            <View style={styles.cardHeader}>
+              <Ionicons name="heart" size={20} color="#E91E63" />
+              <Text style={styles.cardLabel}>Heart Rate</Text>
+            </View>
+            <View style={styles.cardValue}>
+              <Text style={[styles.valueNumber, styles.heartRateText]}>78</Text>
+              <Text style={[styles.valueUnit, styles.heartRateText]}>bpm</Text>
+            </View>
+          </View>
+
+          
+
+          {/* Walking Card */}
+          <View style={[styles.metricCard, styles.walkingCard]}>
+            <View style={styles.cardHeader}>
+              <Ionicons name="walk" size={20} color="#00BCD4" />
+              <Text style={styles.cardLabel}>Walking</Text>
+            </View>
+            <View style={styles.cardValue}>
+              <Text style={[styles.valueNumber, styles.walkingText]}>10</Text>
+              <Text style={[styles.valueUnit, styles.walkingText]}>km</Text>
+            </View>
+          </View>
+
+          {/* Sleep Card */}
+          <View style={[styles.metricCard, styles.sleepCard]}>
+            <View style={styles.cardHeader}>
+              <Ionicons name="moon" size={20} color="#4CAF50" />
+              <Text style={styles.cardLabel}>Sleep</Text>
+            </View>
+            <View style={styles.cardValue}>
+              <Text style={[styles.valueNumber, styles.sleepText]}>8</Text>
+              <Text style={[styles.valueUnit, styles.sleepText]}>hrs</Text>
+            </View>
+          </View>
+
+          {/* Water Card */}
+          <View style={[styles.metricCard, styles.waterCard]}>
+            <View style={styles.cardHeader}>
+              <Ionicons name="water" size={20} color="#2196F3" />
+              <Text style={styles.cardLabel}>Water</Text>
+            </View>
+            <View style={styles.cardValue}>
+              <Text style={[styles.valueNumber, styles.waterText]}>1.5</Text>
+              <Text style={[styles.valueUnit, styles.waterText]}>liters</Text>
+            </View>
+          </View>
+
+          {/* Medicals Card */}
+          <View style={[styles.metricCard, styles.medicalsCard]}>
+            <View style={styles.cardHeader}>
+              <Ionicons name="medkit" size={20} color="#E91E63" />
+              <Text style={styles.cardLabel}>Medicals</Text>
+            </View>
+            <View style={styles.cardValue}>
+              <Text style={[styles.valueNumber, styles.medicalsText]}>4</Text>
+              <Text style={[styles.valueUnit, styles.medicalsText]}>reminders</Text>
+            </View>
+          </View>
+        </View>
+      </ScrollView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
+  container: {
+    flex: 1,
+    backgroundColor: '#FFFFFF',
+  },
+  scrollView: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: 20,
+    paddingTop: 60,
+    paddingBottom: 30,
+  },
+  header: {
+    marginBottom: 30,
+  },
+  greeting: {
+    fontSize: 24,
+    color: '#2C3E50',
+    marginBottom: 5,
+  },
+  name: {
+    fontSize: 40,
+    fontWeight: '700',
+    color: '#2C3E50',
+  },
+  todaySection: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  todayText: {
+    fontSize: 20,
+    fontWeight: '600',
+    color: '#2C3E50',
+  },
+  metricsGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  metricCard: {
+    width: '47.5%',
+    borderRadius: 20,
+    padding: 20,
+    minHeight: 140,
+    justifyContent: 'space-between',
+    marginBottom: 15,
+  },
+  cardHeader: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    marginBottom: 10,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  cardLabel: {
+    fontSize: 14,
+    fontWeight: '500',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
+  cardValue: {
+    flexDirection: 'row',
+    alignItems: 'baseline',
+    gap: 5,
+  },
+  valueNumber: {
+    fontSize: 48,
+    fontWeight: '700',
+  },
+  valueUnit: {
+    fontSize: 14,
+    fontWeight: '500',
+  },
+  // Heart Rate Card
+  heartRateCard: {
+    backgroundColor: '#FCE4EC',
+  },
+  heartRateText: {
+    color: '#E91E63',
+  },
+  // Exercise Card
+  exerciseCard: {
+    backgroundColor: '#F3E5F5',
+  },
+  exerciseText: {
+    color: '#9C27B0',
+  },
+  // Walking Card
+  walkingCard: {
+    backgroundColor: '#E0F7FA',
+  },
+  walkingText: {
+    color: '#00BCD4',
+  },
+  // Sleep Card
+  sleepCard: {
+    backgroundColor: '#E8F5E9',
+  },
+  sleepText: {
+    color: '#4CAF50',
+  },
+  // Water Card
+  waterCard: {
+    backgroundColor: '#E3F2FD',
+  },
+  waterText: {
+    color: '#2196F3',
+  },
+  // Medicals Card
+  medicalsCard: {
+    backgroundColor: '#FCE4EC',
+  },
+  medicalsText: {
+    color: '#E91E63',
   },
 });
