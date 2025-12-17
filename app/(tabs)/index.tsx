@@ -1,8 +1,11 @@
 import { StyleSheet, View, Text, ScrollView, TouchableOpacity } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
+import { useRouter } from 'expo-router';
 
 export default function HomeScreen() {
+  const router = useRouter();
+
   return (
     <View style={styles.container}>
       <StatusBar style="dark" />
@@ -31,7 +34,11 @@ export default function HomeScreen() {
         {/* Health Metrics Grid */}
         <View style={styles.metricsGrid}>
           {/* Heart Rate Card */}
-          <View style={[styles.metricCard, styles.heartRateCard]}>
+          <TouchableOpacity 
+            style={[styles.metricCard, styles.heartRateCard]}
+            onPress={() => router.push('/pages/heart-rate')}
+            activeOpacity={0.7}
+          >
             <View style={styles.cardHeader}>
               <Ionicons name="heart" size={20} color="#E91E63" />
               <Text style={styles.cardLabel}>Heart Rate</Text>
@@ -40,12 +47,14 @@ export default function HomeScreen() {
               <Text style={[styles.valueNumber, styles.heartRateText]}>78</Text>
               <Text style={[styles.valueUnit, styles.heartRateText]}>bpm</Text>
             </View>
-          </View>
-
-          
+          </TouchableOpacity>
 
           {/* Walking Card */}
-          <View style={[styles.metricCard, styles.walkingCard]}>
+          <TouchableOpacity 
+            style={[styles.metricCard, styles.walkingCard]}
+            onPress={() => router.push('/pages/walking')}
+            activeOpacity={0.7}
+          >
             <View style={styles.cardHeader}>
               <Ionicons name="walk" size={20} color="#00BCD4" />
               <Text style={styles.cardLabel}>Walking</Text>
@@ -54,10 +63,14 @@ export default function HomeScreen() {
               <Text style={[styles.valueNumber, styles.walkingText]}>10</Text>
               <Text style={[styles.valueUnit, styles.walkingText]}>km</Text>
             </View>
-          </View>
+          </TouchableOpacity>
 
           {/* Sleep Card */}
-          <View style={[styles.metricCard, styles.sleepCard]}>
+          <TouchableOpacity 
+            style={[styles.metricCard, styles.sleepCard]}
+            onPress={() => router.push('/pages/sleep')}
+            activeOpacity={0.7}
+          >
             <View style={styles.cardHeader}>
               <Ionicons name="moon" size={20} color="#4CAF50" />
               <Text style={styles.cardLabel}>Sleep</Text>
@@ -66,10 +79,14 @@ export default function HomeScreen() {
               <Text style={[styles.valueNumber, styles.sleepText]}>8</Text>
               <Text style={[styles.valueUnit, styles.sleepText]}>hrs</Text>
             </View>
-          </View>
+          </TouchableOpacity>
 
           {/* Water Card */}
-          <View style={[styles.metricCard, styles.waterCard]}>
+          <TouchableOpacity 
+            style={[styles.metricCard, styles.waterCard]}
+            onPress={() => router.push('/pages/water')}
+            activeOpacity={0.7}
+          >
             <View style={styles.cardHeader}>
               <Ionicons name="water" size={20} color="#2196F3" />
               <Text style={styles.cardLabel}>Water</Text>
@@ -78,10 +95,14 @@ export default function HomeScreen() {
               <Text style={[styles.valueNumber, styles.waterText]}>1.5</Text>
               <Text style={[styles.valueUnit, styles.waterText]}>liters</Text>
             </View>
-          </View>
+          </TouchableOpacity>
 
           {/* Medicals Card */}
-          <View style={[styles.metricCard, styles.medicalsCard]}>
+          <TouchableOpacity 
+            style={[styles.metricCard, styles.medicalsCard]}
+            onPress={() => router.push('/pages/medicals')}
+            activeOpacity={0.7}
+          >
             <View style={styles.cardHeader}>
               <Ionicons name="medkit" size={20} color="#E91E63" />
               <Text style={styles.cardLabel}>Medicals</Text>
@@ -90,7 +111,7 @@ export default function HomeScreen() {
               <Text style={[styles.valueNumber, styles.medicalsText]}>4</Text>
               <Text style={[styles.valueUnit, styles.medicalsText]}>reminders</Text>
             </View>
-          </View>
+          </TouchableOpacity>
         </View>
       </ScrollView>
     </View>
