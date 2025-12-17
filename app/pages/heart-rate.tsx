@@ -20,61 +20,63 @@ export default function HeartRateScreen() {
     <View style={styles.container}>
       <StatusBar style="dark" />
       
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => router.back()}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="chevron-back" size={28} color="#E91E63" />
-        </TouchableOpacity>
-        <View style={styles.titleContainer}>
-          <Ionicons name="heart" size={20} color="#E91E63" />
-          <Text style={styles.title}>Heart Rate</Text>
-        </View>
-        <View style={styles.placeholder} />
-      </View>
-
-      {/* Content */}
-      <View style={styles.content}>
-        {/* Heart Rate Display */}
-        <View style={styles.rateDisplay}>
-          <Text style={styles.rateNumber}>{heartRate}</Text>
-          <Text style={styles.rateUnit}>bpm</Text>
-        </View>
-
-        {/* Character Image */}
-        <View style={styles.characterContainer}>
-          <Image
-            source={require('@/assets/images/heart_rate.png')}
-            style={styles.characterImage}
-            resizeMode="contain"
-          />
-        </View>
-
-        {/* Input Section */}
-        <View style={styles.inputSection}>
-          <TextInput
-            style={styles.input}
-            placeholder="Enter New Rate"
-            placeholderTextColor="#E91E63"
-            value={newRate}
-            onChangeText={setNewRate}
-            keyboardType="numeric"
-          />
-          
-          <TouchableOpacity
-            style={styles.changeButton}
-            onPress={handleChange}
-            activeOpacity={0.8}
+      <View style={styles.cardContainer}>
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity 
+            style={styles.backButton}
+            onPress={() => router.back()}
+            activeOpacity={0.7}
           >
-            <Text style={styles.changeButtonText}>Change</Text>
+            <Ionicons name="chevron-back" size={28} color="#E91E63" />
           </TouchableOpacity>
+          <View style={styles.titleContainer}>
+            <Ionicons name="heart" size={20} color="#E91E63" />
+            <Text style={styles.title}>Heart Rate</Text>
+          </View>
+          <View style={styles.placeholder} />
+        </View>
+
+        {/* Content */}
+        <View style={styles.content}>
+          {/* Heart Rate Display */}
+          <View style={styles.rateDisplay}>
+            <Text style={styles.rateNumber}>{heartRate}</Text>
+            <Text style={styles.rateUnit}>bpm</Text>
+          </View>
+
+          {/* Character Image */}
+          <View style={styles.characterContainer}>
+            <Image
+              source={require('@/assets/images/heart_rate.png')}
+              style={styles.characterImage}
+              resizeMode="contain"
+            />
+          </View>
+
+          {/* Input Section */}
+          <View style={styles.inputSection}>
+            <TextInput
+              style={styles.input}
+              placeholder="Enter New Rate"
+              placeholderTextColor="#E91E63"
+              value={newRate}
+              onChangeText={setNewRate}
+              keyboardType="numeric"
+            />
+            
+            <TouchableOpacity
+              style={styles.changeButton}
+              onPress={handleChange}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.changeButtonText}>Change</Text>
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
 
-      {/* Decorative Circle */}
+      {/* Decorative Circle - Outside cardContainer */}
       <View style={styles.decorativeCircle} />
     </View>
   );
@@ -83,15 +85,30 @@ export default function HeartRateScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 20,
+    paddingVertical: 40,
+    alignItems: 'center',
+  },
+  cardContainer: {
+    width: '95%',
+    maxWidth: 400,
+    flex: 1,
+    height: '90%',
+
     backgroundColor: '#FCE4EC',
+    borderRadius: 30,
+    position: 'relative',
+    zIndex: 2,
+    
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingTop: 60,
-    paddingBottom: 20,
+    paddingTop: 30,
+    paddingBottom: 5,
   },
   backButton: {
     width: 40,
@@ -115,14 +132,14 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: 30,
-    paddingTop: 10,
+    paddingTop: 0,
     position: 'relative',
   },
   rateDisplay: {
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'center',
-    marginBottom: 20,
+    marginBottom: 50,
   },
   rateNumber: {
     fontSize: 80,
@@ -133,14 +150,14 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '500',
     color: '#E91E63',
-    marginLeft: 10,
+    marginLeft: 5,
   },
   characterContainer: {
     position: 'absolute',
-    left: 0,
-    bottom: 180,
+    left: -40,
+    bottom: 30,
     width: 200,
-    height: 400,
+    height: 600,
     justifyContent: 'flex-end',
     zIndex: 1,
   },
@@ -149,27 +166,28 @@ const styles = StyleSheet.create({
     height: '100%',
   },
   inputSection: {
-    marginTop: 'auto',
-    marginBottom: 40,
-    alignItems: 'flex-end',
-    paddingRight: 20,
+    position: 'absolute',
+    right: 20,
+    bottom: 320,
+    alignItems: 'center',
+    zIndex: 2,
   },
   input: {
     backgroundColor: '#FADADD',
     borderRadius: 15,
-    padding: 20,
-    fontSize: 16,
+    padding: 18,
+    fontSize: 15,
     color: '#E91E63',
     textAlign: 'center',
-    marginBottom: 20,
+    marginBottom: 15,
     fontWeight: '500',
-    width: 250,
+    width: 200,
   },
   changeButton: {
     backgroundColor: '#E91E63',
     borderRadius: 25,
-    paddingVertical: 16,
-    paddingHorizontal: 50,
+    paddingVertical: 14,
+    paddingHorizontal: 40,
     alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: {
@@ -187,13 +205,13 @@ const styles = StyleSheet.create({
   },
   decorativeCircle: {
     position: 'absolute',
-    bottom: -100,
-    left: -50,
-    right: -50,
-    height: 300,
-    borderTopLeftRadius: 300,
-    borderTopRightRadius: 300,
-    backgroundColor: '#FADADD',
-    zIndex: -1,
+    bottom: 0,
+    left: -60,
+    right: -60,
+    height: 280,
+    borderTopLeftRadius: 280,
+    borderTopRightRadius: 280,
+    backgroundColor: '#F4C8A6',
+    zIndex: 1,
   },
 });
