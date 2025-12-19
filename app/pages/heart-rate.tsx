@@ -46,13 +46,7 @@ export default function HeartRateScreen() {
           </View>
 
           {/* Character Image */}
-          <View style={styles.characterContainer}>
-            <Image
-              source={require('@/assets/images/heart_rate.png')}
-              style={styles.characterImage}
-              resizeMode="contain"
-            />
-          </View>
+          
 
           {/* Input Section */}
           <View style={styles.inputSection}>
@@ -75,6 +69,13 @@ export default function HeartRateScreen() {
           </View>
         </View>
       </View>
+      <View style={styles.characterContainer}>
+            <Image
+              source={require('@/assets/images/heart_rate.png')}
+              style={styles.characterImage}
+              resizeMode="contain"
+            />
+          </View>
 
       {/* Decorative Circle - Outside cardContainer */}
       <View style={styles.decorativeCircle} />
@@ -95,11 +96,12 @@ const styles = StyleSheet.create({
     maxWidth: 400,
     flex: 1,
     height: '90%',
+    
 
     backgroundColor: '#FCE4EC',
     borderRadius: 30,
     position: 'relative',
-    zIndex: 2,
+    zIndex: 1,
     
   },
   header: {
@@ -154,12 +156,12 @@ const styles = StyleSheet.create({
   },
   characterContainer: {
     position: 'absolute',
-    left: -40,
-    bottom: 30,
+    left: -10,
+    bottom: 70,
     width: 200,
     height: 600,
     justifyContent: 'flex-end',
-    zIndex: 1,
+    zIndex: 3,
   },
   characterImage: {
     width: '100%',
@@ -167,7 +169,7 @@ const styles = StyleSheet.create({
   },
   inputSection: {
     position: 'absolute',
-    right: 20,
+    right: 10,
     bottom: 320,
     alignItems: 'center',
     zIndex: 2,
@@ -212,6 +214,6 @@ const styles = StyleSheet.create({
     borderTopLeftRadius: 280,
     borderTopRightRadius: 280,
     backgroundColor: '#F4C8A6',
-    zIndex: 1,
+    zIndex: 2,
   },
 });

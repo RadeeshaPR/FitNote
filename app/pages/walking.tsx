@@ -196,7 +196,7 @@ const styles = StyleSheet.create({
   addSection: {
     position: 'absolute',
     right: 10,
-    bottom: 200,
+    bottom: 220,
     alignItems: 'center',
     zIndex: 2,
     width: 200,
@@ -254,13 +254,13 @@ const styles = StyleSheet.create({
   },
   decorativeCircle: {
     position: 'absolute',
-    bottom: 0,
+    bottom: -30,
     left: -60,
     right: -60,
-    height: 220,
+    height: 280,
     borderTopLeftRadius: 280,
     borderTopRightRadius: 280,
-    backgroundColor: '#FFE0B2',
+    backgroundColor: '#F4C8A6',
     zIndex: 2,
   },
 });
