@@ -1,4 +1,4 @@
-import { View, Text, StyleSheet, TouchableOpacity, TextInput } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
@@ -24,84 +24,89 @@ export default function SleepScreen() {
     <View style={styles.container}>
       <StatusBar style="dark" />
       
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity 
-          style={styles.backButton}
-          onPress={() => router.back()}
-          activeOpacity={0.7}
-        >
-          <Ionicons name="chevron-back" size={28} color="#4CAF50" />
-        </TouchableOpacity>
-        <View style={styles.titleContainer}>
-          <Ionicons name="moon" size={20} color="#4CAF50" />
-          <Text style={styles.title}>Sleep</Text>
-        </View>
-      </View>
-
-      {/* Content */}
-      <View style={styles.content}>
-        {/* Sleep Display */}
-        <View style={styles.sleepDisplay}>
-          <Text style={styles.sleepNumber}>{sleepHours}</Text>
-          <Text style={styles.sleepUnit}>hrs</Text>
+      <View style={styles.cardContainer}>
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity 
+            style={styles.backButton}
+            onPress={() => router.back()}
+            activeOpacity={0.7}
+          >
+            <Ionicons name="chevron-back" size={28} color="#4CAF50" />
+          </TouchableOpacity>
+          <View style={styles.titleContainer}>
+            <Ionicons name="moon" size={20} color="#4CAF50" />
+            <Text style={styles.title}>Sleep</Text>
+          </View>
+          <View style={styles.placeholder} />
         </View>
 
-        {/* Character Image */}
-        <View style={styles.characterContainer}>
-          <View style={styles.characterPlaceholder}>
-            <Text style={styles.characterEmoji}>🧘</Text>
+        {/* Content */}
+        <View style={styles.content}>
+          {/* Sleep Display */}
+          <View style={styles.sleepDisplay}>
+            <Text style={styles.sleepNumber}>{sleepHours}</Text>
+            <Text style={styles.sleepUnit}>hrs</Text>
+          </View>
+
+          {/* Add Time Section */}
+          <View style={styles.addSection}>
+            <Text style={styles.addLabel}>Add Time</Text>
+            
+            <TouchableOpacity
+              style={styles.presetButton}
+              onPress={() => addTime(10)}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.presetButtonText}>10 min</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.presetButton}
+              onPress={() => addTime(15)}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.presetButtonText}>15 min</Text>
+            </TouchableOpacity>
+
+            <TouchableOpacity
+              style={styles.presetButton}
+              onPress={() => addTime(30)}
+              activeOpacity={0.7}
+            >
+              <Text style={styles.presetButtonText}>30 min</Text>
+            </TouchableOpacity>
+
+            <TextInput
+              style={styles.input}
+              placeholder="Enter Amount"
+              placeholderTextColor="#4CAF50"
+              value={customTime}
+              onChangeText={setCustomTime}
+              keyboardType="numeric"
+            />
+            
+            <TouchableOpacity
+              style={styles.addButton}
+              onPress={handleAdd}
+              activeOpacity={0.8}
+            >
+              <Text style={styles.addButtonText}>Add</Text>
+            </TouchableOpacity>
           </View>
         </View>
-
-        {/* Add Time Section */}
-        <View style={styles.addSection}>
-          <Text style={styles.addLabel}>Add Time</Text>
-          
-          <TouchableOpacity
-            style={styles.presetButton}
-            onPress={() => addTime(10)}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.presetButtonText}>10 min</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.presetButton}
-            onPress={() => addTime(15)}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.presetButtonText}>15 min</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.presetButton}
-            onPress={() => addTime(30)}
-            activeOpacity={0.7}
-          >
-            <Text style={styles.presetButtonText}>30 min</Text>
-          </TouchableOpacity>
-
-          <TextInput
-            style={styles.input}
-            placeholder="Enter Amount"
-            placeholderTextColor="#4CAF50"
-            value={customTime}
-            onChangeText={setCustomTime}
-            keyboardType="numeric"
-          />
-          
-          <TouchableOpacity
-            style={styles.addButton}
-            onPress={handleAdd}
-            activeOpacity={0.8}
-          >
-            <Text style={styles.addButtonText}>Add</Text>
-          </TouchableOpacity>
-        </View>
       </View>
 
-      {/* Decorative Circle */}
+      {/* Character Image - Outside cardContainer */}
+      <View style={styles.characterContainer}>
+        <Image
+          source={require('@/assets/images/sleep.png')}
+          style={styles.characterImage}
+          resizeMode="contain"
+        />
+      </View>
+
+      {/* Decorative Circle - Outside cardContainer */}
       <View style={styles.decorativeCircle} />
     </View>
   );
@@ -110,22 +115,42 @@ export default function SleepScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+    backgroundColor: '#FFFFFF',
+    paddingHorizontal: 20,
+    paddingVertical: 40,
+    alignItems: 'center',
+  },
+  cardContainer: {
+    width: '95%',
+    maxWidth: 400,
+    flex: 1,
+    height: '90%',
     backgroundColor: '#E8F5E9',
+    borderRadius: 30,
+    position: 'relative',
+    zIndex: 1,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
+    justifyContent: 'space-between',
     paddingHorizontal: 20,
-    paddingTop: 60,
-    paddingBottom: 20,
+    paddingTop: 30,
+    paddingBottom: 5,
   },
   backButton: {
-    marginRight: 15,
+    width: 40,
   },
   titleContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
+    flex: 1,
+    justifyContent: 'center',
+    marginRight: 40,
+  },
+  placeholder: {
+    width: 40,
   },
   title: {
     fontSize: 18,
@@ -135,13 +160,14 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: 30,
-    paddingTop: 20,
+    paddingTop: 0,
+    position: 'relative',
   },
   sleepDisplay: {
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'center',
-    marginBottom: 20,
+    marginBottom: 50,
   },
   sleepNumber: {
     fontSize: 80,
@@ -152,25 +178,28 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: '500',
     color: '#4CAF50',
-    marginLeft: 10,
+    marginLeft: 5,
   },
   characterContainer: {
-    alignItems: 'flex-start',
-    marginBottom: 20,
-    paddingLeft: 20,
+    position: 'absolute',
+    left: -40,
+    bottom: 70,
+    width: 200,
+    height: 600,
+    justifyContent: 'flex-end',
+    zIndex: 3,
   },
-  characterPlaceholder: {
-    width: 150,
-    height: 250,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  characterEmoji: {
-    fontSize: 140,
+  characterImage: {
+    width: '150%',
+    height: '100%',
   },
   addSection: {
-    marginTop: 'auto',
-    marginBottom: 40,
+    position: 'absolute',
+    right: 10,
+    bottom: 220,
+    alignItems: 'center',
+    zIndex: 2,
+    width: 200,
   },
   addLabel: {
     fontSize: 16,
@@ -182,29 +211,32 @@ const styles = StyleSheet.create({
   presetButton: {
     backgroundColor: '#C8E6C9',
     borderRadius: 15,
-    paddingVertical: 14,
+    paddingVertical: 12,
+    width: '100%',
     marginBottom: 12,
     alignItems: 'center',
   },
   presetButtonText: {
     color: '#4CAF50',
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '500',
   },
   input: {
     backgroundColor: '#C8E6C9',
     borderRadius: 15,
-    padding: 16,
-    fontSize: 16,
+    padding: 14,
+    fontSize: 15,
     color: '#4CAF50',
     textAlign: 'center',
     marginBottom: 15,
     fontWeight: '500',
+    width: '100%',
   },
   addButton: {
     backgroundColor: '#4CAF50',
     borderRadius: 25,
-    paddingVertical: 16,
+    paddingVertical: 14,
+    width: '100%',
     alignItems: 'center',
     shadowColor: '#000',
     shadowOffset: {
@@ -222,13 +254,13 @@ const styles = StyleSheet.create({
   },
   decorativeCircle: {
     position: 'absolute',
-    bottom: -100,
-    left: -50,
-    right: -50,
-    height: 300,
-    borderTopLeftRadius: 300,
-    borderTopRightRadius: 300,
-    backgroundColor: '#FADADD',
-    zIndex: -1,
+    bottom: -30,
+    left: -60,
+    right: -60,
+    height: 280,
+    borderTopLeftRadius: 280,
+    borderTopRightRadius: 280,
+    backgroundColor: '#FFE0B2',
+    zIndex: 2,
   },
 });
