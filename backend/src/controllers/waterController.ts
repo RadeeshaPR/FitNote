@@ -1,11 +1,10 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
-import { db } from '../config/firebase';
-import { WaterIntake } from '../models/types';
+import { Water } from '../models/types';
 
 export const addWaterIntake = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.uid;
+    const userId = req.user?.userId;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
@@ -13,17 +12,14 @@ export const addWaterIntake = async (req: AuthRequest, res: Response): Promise<v
 
     const { amount } = req.body;
 
-    const waterData: Omit<WaterIntake, 'id'> = {
+    const waterData = await Water.create({
       userId,
       amount,
-      timestamp: new Date(),
-    };
-
-    const docRef = await db.collection('waterIntake').add(waterData);
+    });
 
     res.status(201).json({
       message: 'Water intake added',
-      data: { id: docRef.id, ...waterData },
+      data: waterData,
     });
   } catch (error) {
     console.error('Error adding water intake:', error);
@@ -33,7 +29,7 @@ export const addWaterIntake = async (req: AuthRequest, res: Response): Promise<v
 
 export const getWaterIntake = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.uid;
+    const userId = req.user?.userId;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
@@ -41,24 +37,16 @@ export const getWaterIntake = async (req: AuthRequest, res: Response): Promise<v
 
     const { startDate, endDate, limit = 100 } = req.query;
 
-    let query = db
-      .collection('waterIntake')
-      .where('userId', '==', userId)
-      .orderBy('timestamp', 'desc')
+    const query: any = { userId };
+    if (startDate || endDate) {
+      query.timestamp = {};
+      if (startDate) query.timestamp.$gte = new Date(startDate as string);
+      if (endDate) query.timestamp.$lte = new Date(endDate as string);
+    }
+
+    const waterRecords = await Water.find(query)
+      .sort({ timestamp: -1 })
       .limit(Number(limit));
-
-    if (startDate) {
-      query = query.where('timestamp', '>=', new Date(startDate as string));
-    }
-    if (endDate) {
-      query = query.where('timestamp', '<=', new Date(endDate as string));
-    }
-
-    const snapshot = await query.get();
-    const waterRecords = snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    }));
 
     res.json({ data: waterRecords });
   } catch (error) {
@@ -69,7 +57,7 @@ export const getWaterIntake = async (req: AuthRequest, res: Response): Promise<v
 
 export const getTodayWaterTotal = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.uid;
+    const userId = req.user?.userId;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
@@ -78,16 +66,22 @@ export const getTodayWaterTotal = async (req: AuthRequest, res: Response): Promi
     const startOfDay = new Date();
     startOfDay.setHours(0, 0, 0, 0);
 
-    const snapshot = await db
-      .collection('waterIntake')
-      .where('userId', '==', userId)
-      .where('timestamp', '>=', startOfDay)
-      .get();
+    const result = await Water.aggregate([
+      {
+        $match: {
+          userId,
+          timestamp: { $gte: startOfDay },
+        },
+      },
+      {
+        $group: {
+          _id: null,
+          total: { $sum: '$amount' },
+        },
+      },
+    ]);
 
-    const total = snapshot.docs.reduce((sum, doc) => {
-      const data = doc.data() as WaterIntake;
-      return sum + data.amount;
-    }, 0);
+    const total = result.length > 0 ? result[0].total : 0;
 
     res.json({ total, unit: 'ml' });
   } catch (error) {

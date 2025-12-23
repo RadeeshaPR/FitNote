@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { verifyToken } from '../middleware/auth';
+import { authenticate } from '../middleware/auth';
 import {
   addWaterIntake,
   getWaterIntake,
@@ -8,8 +8,8 @@ import {
 
 const router = Router();
 
-router.post('/', verifyToken, addWaterIntake);
-router.get('/', verifyToken, getWaterIntake);
-router.get('/today', verifyToken, getTodayWaterTotal);
+router.post('/', authenticate, addWaterIntake);
+router.get('/', authenticate, getWaterIntake);
+router.get('/today', authenticate, getTodayWaterTotal);
 
 export default router;

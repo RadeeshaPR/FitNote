@@ -1,14 +1,13 @@
 import { Request, Response, NextFunction } from 'express';
-import { auth } from '../config/firebase';
+import { verifyToken } from '../utils/jwt';
 
 export interface AuthRequest extends Request {
   user?: {
-    uid: string;
-    email?: string;
+    userId: string;
   };
 }
 
-export const verifyToken = async (
+export const authenticate = async (
   req: AuthRequest,
   res: Response,
   next: NextFunction
@@ -23,10 +22,9 @@ export const verifyToken = async (
 
     const token = authHeader.split('Bearer ')[1];
 
-    const decodedToken = await auth.verifyIdToken(token);
+    const decoded = verifyToken(token);
     req.user = {
-      uid: decodedToken.uid,
-      email: decodedToken.email,
+      userId: decoded.userId,
     };
 
     next();

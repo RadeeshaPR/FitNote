@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { verifyToken } from '../middleware/auth';
+import { authenticate } from '../middleware/auth';
 import {
   addMedicalRecord,
   getMedicalRecords,
@@ -9,9 +9,9 @@ import {
 
 const router = Router();
 
-router.post('/', verifyToken, addMedicalRecord);
-router.get('/', verifyToken, getMedicalRecords);
-router.put('/:id', verifyToken, updateMedicalRecord);
-router.delete('/:id', verifyToken, deleteMedicalRecord);
+router.post('/', authenticate, addMedicalRecord);
+router.get('/', authenticate, getMedicalRecords);
+router.put('/:id', authenticate, updateMedicalRecord);
+router.delete('/:id', authenticate, deleteMedicalRecord);
 
 export default router;

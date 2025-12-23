@@ -1,11 +1,10 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
-import { db } from '../config/firebase';
-import { HeartRateData } from '../models/types';
+import { HeartRate } from '../models/types';
 
 export const addHeartRate = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.uid;
+    const userId = req.user?.userId;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
@@ -13,18 +12,15 @@ export const addHeartRate = async (req: AuthRequest, res: Response): Promise<voi
 
     const { bpm, activity } = req.body;
 
-    const heartRateData: Omit<HeartRateData, 'id'> = {
+    const heartRate = await HeartRate.create({
       userId,
       bpm,
       activity,
-      timestamp: new Date(),
-    };
-
-    const docRef = await db.collection('heartRates').add(heartRateData);
+    });
 
     res.status(201).json({
       message: 'Heart rate data added',
-      data: { id: docRef.id, ...heartRateData },
+      data: heartRate,
     });
   } catch (error) {
     console.error('Error adding heart rate:', error);
@@ -34,7 +30,7 @@ export const addHeartRate = async (req: AuthRequest, res: Response): Promise<voi
 
 export const getHeartRates = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.uid;
+    const userId = req.user?.userId;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
@@ -42,24 +38,16 @@ export const getHeartRates = async (req: AuthRequest, res: Response): Promise<vo
 
     const { startDate, endDate, limit = 100 } = req.query;
 
-    let query = db
-      .collection('heartRates')
-      .where('userId', '==', userId)
-      .orderBy('timestamp', 'desc')
+    const query: any = { userId };
+    if (startDate || endDate) {
+      query.timestamp = {};
+      if (startDate) query.timestamp.$gte = new Date(startDate as string);
+      if (endDate) query.timestamp.$lte = new Date(endDate as string);
+    }
+
+    const heartRates = await HeartRate.find(query)
+      .sort({ timestamp: -1 })
       .limit(Number(limit));
-
-    if (startDate) {
-      query = query.where('timestamp', '>=', new Date(startDate as string));
-    }
-    if (endDate) {
-      query = query.where('timestamp', '<=', new Date(endDate as string));
-    }
-
-    const snapshot = await query.get();
-    const heartRates = snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    }));
 
     res.json({ data: heartRates });
   } catch (error) {

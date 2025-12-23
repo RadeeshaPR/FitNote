@@ -1,18 +1,19 @@
-import * as admin from 'firebase-admin';
+import mongoose from 'mongoose';
 import dotenv from 'dotenv';
 
 dotenv.config();
 
-const serviceAccount = {
-  projectId: process.env.FIREBASE_PROJECT_ID,
-  privateKey: process.env.FIREBASE_PRIVATE_KEY?.replace(/\\n/g, '\n'),
-  clientEmail: process.env.FIREBASE_CLIENT_EMAIL,
+const connectDB = async (): Promise<void> => {
+  try {
+    const mongoURI = process.env.MONGODB_URI || 'mongodb://localhost:27017/fitnote';
+    
+    await mongoose.connect(mongoURI);
+    
+    console.log('✅ MongoDB connected successfully');
+  } catch (error) {
+    console.error('❌ MongoDB connection error:', error);
+    process.exit(1);
+  }
 };
 
-admin.initializeApp({
-  credential: admin.credential.cert(serviceAccount as admin.ServiceAccount),
-});
-
-export const db = admin.firestore();
-export const auth = admin.auth();
-export default admin;
+export default connectDB;

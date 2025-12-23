@@ -1,11 +1,10 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
-import { db } from '../config/firebase';
-import { MedicalRecord } from '../models/types';
+import { Medical } from '../models/types';
 
 export const addMedicalRecord = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.uid;
+    const userId = req.user?.userId;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
@@ -13,22 +12,18 @@ export const addMedicalRecord = async (req: AuthRequest, res: Response): Promise
 
     const { type, title, description, date, attachments } = req.body;
 
-    const medicalRecord: Omit<MedicalRecord, 'id'> = {
+    const medicalRecord = await Medical.create({
       userId,
       type,
       title,
       description,
       date: new Date(date),
       attachments,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-
-    const docRef = await db.collection('medicalRecords').add(medicalRecord);
+    });
 
     res.status(201).json({
       message: 'Medical record added',
-      data: { id: docRef.id, ...medicalRecord },
+      data: medicalRecord,
     });
   } catch (error) {
     console.error('Error adding medical record:', error);
@@ -38,7 +33,7 @@ export const addMedicalRecord = async (req: AuthRequest, res: Response): Promise
 
 export const getMedicalRecords = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.uid;
+    const userId = req.user?.userId;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
@@ -46,20 +41,12 @@ export const getMedicalRecords = async (req: AuthRequest, res: Response): Promis
 
     const { type } = req.query;
 
-    let query = db
-      .collection('medicalRecords')
-      .where('userId', '==', userId)
-      .orderBy('date', 'desc');
-
+    const query: any = { userId };
     if (type) {
-      query = query.where('type', '==', type);
+      query.type = type;
     }
 
-    const snapshot = await query.get();
-    const records = snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    }));
+    const records = await Medical.find(query).sort({ date: -1 });
 
     res.json({ data: records });
   } catch (error) {
@@ -70,7 +57,7 @@ export const getMedicalRecords = async (req: AuthRequest, res: Response): Promis
 
 export const updateMedicalRecord = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.uid;
+    const userId = req.user?.userId;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
@@ -79,33 +66,27 @@ export const updateMedicalRecord = async (req: AuthRequest, res: Response): Prom
     const { id } = req.params;
     const { type, title, description, date, attachments } = req.body;
 
-    const recordRef = db.collection('medicalRecords').doc(id);
-    const recordDoc = await recordRef.get();
+    const record = await Medical.findOne({ _id: id, userId });
 
-    if (!recordDoc.exists) {
+    if (!record) {
       res.status(404).json({ error: 'Medical record not found' });
       return;
     }
 
-    const recordData = recordDoc.data();
-    if (recordData?.userId !== userId) {
-      res.status(403).json({ error: 'Forbidden' });
-      return;
-    }
-
-    const updateData: Partial<MedicalRecord> = {
-      updatedAt: new Date(),
-    };
-
+    const updateData: any = {};
     if (type !== undefined) updateData.type = type;
     if (title !== undefined) updateData.title = title;
     if (description !== undefined) updateData.description = description;
     if (date !== undefined) updateData.date = new Date(date);
     if (attachments !== undefined) updateData.attachments = attachments;
 
-    await recordRef.update(updateData);
+    const updatedRecord = await Medical.findByIdAndUpdate(
+      id,
+      updateData,
+      { new: true, runValidators: true }
+    );
 
-    res.json({ message: 'Medical record updated', data: updateData });
+    res.json({ message: 'Medical record updated', data: updatedRecord });
   } catch (error) {
     console.error('Error updating medical record:', error);
     res.status(500).json({ error: 'Internal server error' });
@@ -114,7 +95,7 @@ export const updateMedicalRecord = async (req: AuthRequest, res: Response): Prom
 
 export const deleteMedicalRecord = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.uid;
+    const userId = req.user?.userId;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
@@ -122,21 +103,12 @@ export const deleteMedicalRecord = async (req: AuthRequest, res: Response): Prom
 
     const { id } = req.params;
 
-    const recordRef = db.collection('medicalRecords').doc(id);
-    const recordDoc = await recordRef.get();
+    const record = await Medical.findOneAndDelete({ _id: id, userId });
 
-    if (!recordDoc.exists) {
+    if (!record) {
       res.status(404).json({ error: 'Medical record not found' });
       return;
     }
-
-    const recordData = recordDoc.data();
-    if (recordData?.userId !== userId) {
-      res.status(403).json({ error: 'Forbidden' });
-      return;
-    }
-
-    await recordRef.delete();
 
     res.json({ message: 'Medical record deleted' });
   } catch (error) {

@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import { verifyToken } from '../middleware/auth';
+import { authenticate } from '../middleware/auth';
 import { addHeartRate, getHeartRates } from '../controllers/heartRateController';
 
 const router = Router();
 
-router.post('/', verifyToken, addHeartRate);
-router.get('/', verifyToken, getHeartRates);
+router.post('/', authenticate, addHeartRate);
+router.get('/', authenticate, getHeartRates);
 
 export default router;

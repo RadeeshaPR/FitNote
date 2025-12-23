@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import { verifyToken } from '../middleware/auth';
+import { authenticate } from '../middleware/auth';
 import { addSleepData, getSleepData } from '../controllers/sleepController';
 
 const router = Router();
 
-router.post('/', verifyToken, addSleepData);
-router.get('/', verifyToken, getSleepData);
+router.post('/', authenticate, addSleepData);
+router.get('/', authenticate, getSleepData);
 
 export default router;

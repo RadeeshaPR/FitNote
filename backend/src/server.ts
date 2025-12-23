@@ -3,8 +3,10 @@ import cors from 'cors';
 import helmet from 'helmet';
 import morgan from 'morgan';
 import dotenv from 'dotenv';
+import connectDB from './config/database';
 
 // Routes
+import authRoutes from './routes/authRoutes';
 import userRoutes from './routes/userRoutes';
 import heartRateRoutes from './routes/heartRateRoutes';
 import sleepRoutes from './routes/sleepRoutes';
@@ -16,6 +18,9 @@ dotenv.config();
 
 const app: Application = express();
 const PORT = process.env.PORT || 3000;
+
+// Connect to MongoDB
+connectDB();
 
 // Middleware
 app.use(helmet());
@@ -35,10 +40,12 @@ app.get('/', (_req: Request, res: Response) => {
     message: 'FitNote API is running',
     version: '1.0.0',
     status: 'healthy',
+    database: 'MongoDB',
   });
 });
 
 // API Routes
+app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/heart-rate', heartRateRoutes);
 app.use('/api/sleep', sleepRoutes);

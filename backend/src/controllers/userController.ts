@@ -1,24 +1,23 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
-import { db } from '../config/firebase';
 import { User } from '../models/types';
 
 export const getUserProfile = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.uid;
+    const userId = req.user?.userId;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
     }
 
-    const userDoc = await db.collection('users').doc(userId).get();
+    const user = await User.findById(userId).select('-password');
 
-    if (!userDoc.exists) {
+    if (!user) {
       res.status(404).json({ error: 'User not found' });
       return;
     }
 
-    res.json({ user: userDoc.data() });
+    res.json({ user });
   } catch (error) {
     console.error('Error getting user profile:', error);
     res.status(500).json({ error: 'Internal server error' });
@@ -27,7 +26,7 @@ export const getUserProfile = async (req: AuthRequest, res: Response): Promise<v
 
 export const updateUserProfile = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.uid;
+    const userId = req.user?.userId;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
@@ -35,54 +34,27 @@ export const updateUserProfile = async (req: AuthRequest, res: Response): Promis
 
     const { displayName, age, gender, height, weight } = req.body;
 
-    const updateData: Partial<User> = {
-      updatedAt: new Date(),
-    };
-
+    const updateData: any = {};
     if (displayName !== undefined) updateData.displayName = displayName;
     if (age !== undefined) updateData.age = age;
     if (gender !== undefined) updateData.gender = gender;
     if (height !== undefined) updateData.height = height;
     if (weight !== undefined) updateData.weight = weight;
 
-    await db.collection('users').doc(userId).update(updateData);
+    const user = await User.findByIdAndUpdate(
+      userId,
+      updateData,
+      { new: true, runValidators: true }
+    ).select('-password');
 
-    res.json({ message: 'Profile updated successfully', user: updateData });
-  } catch (error) {
-    console.error('Error updating user profile:', error);
-    res.status(500).json({ error: 'Internal server error' });
-  }
-};
-
-export const createUserProfile = async (req: AuthRequest, res: Response): Promise<void> => {
-  try {
-    const userId = req.user?.uid;
-    const email = req.user?.email;
-
-    if (!userId) {
-      res.status(401).json({ error: 'Unauthorized' });
+    if (!user) {
+      res.status(404).json({ error: 'User not found' });
       return;
     }
 
-    const { displayName, age, gender, height, weight } = req.body;
-
-    const userData: User = {
-      uid: userId,
-      email: email || '',
-      displayName,
-      age,
-      gender,
-      height,
-      weight,
-      createdAt: new Date(),
-      updatedAt: new Date(),
-    };
-
-    await db.collection('users').doc(userId).set(userData);
-
-    res.status(201).json({ message: 'User profile created', user: userData });
+    res.json({ message: 'Profile updated successfully', user });
   } catch (error) {
-    console.error('Error creating user profile:', error);
+    console.error('Error updating user profile:', error);
     res.status(500).json({ error: 'Internal server error' });
   }
 };

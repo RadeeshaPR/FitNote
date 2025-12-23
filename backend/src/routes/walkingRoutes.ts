@@ -1,10 +1,10 @@
 import { Router } from 'express';
-import { verifyToken } from '../middleware/auth';
+import { authenticate } from '../middleware/auth';
 import { addWalkingData, getWalkingData } from '../controllers/walkingController';
 
 const router = Router();
 
-router.post('/', verifyToken, addWalkingData);
-router.get('/', verifyToken, getWalkingData);
+router.post('/', authenticate, addWalkingData);
+router.get('/', authenticate, getWalkingData);
 
 export default router;

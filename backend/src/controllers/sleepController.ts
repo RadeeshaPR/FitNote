@@ -1,11 +1,10 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
-import { db } from '../config/firebase';
-import { SleepData } from '../models/types';
+import { Sleep } from '../models/types';
 
 export const addSleepData = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.uid;
+    const userId = req.user?.userId;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
@@ -13,20 +12,17 @@ export const addSleepData = async (req: AuthRequest, res: Response): Promise<voi
 
     const { duration, quality, startTime, endTime } = req.body;
 
-    const sleepData: Omit<SleepData, 'id'> = {
+    const sleepData = await Sleep.create({
       userId,
       duration,
       quality,
       startTime: new Date(startTime),
       endTime: new Date(endTime),
-      timestamp: new Date(),
-    };
-
-    const docRef = await db.collection('sleepData').add(sleepData);
+    });
 
     res.status(201).json({
       message: 'Sleep data added',
-      data: { id: docRef.id, ...sleepData },
+      data: sleepData,
     });
   } catch (error) {
     console.error('Error adding sleep data:', error);
@@ -36,7 +32,7 @@ export const addSleepData = async (req: AuthRequest, res: Response): Promise<voi
 
 export const getSleepData = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.uid;
+    const userId = req.user?.userId;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
@@ -44,24 +40,16 @@ export const getSleepData = async (req: AuthRequest, res: Response): Promise<voi
 
     const { startDate, endDate, limit = 30 } = req.query;
 
-    let query = db
-      .collection('sleepData')
-      .where('userId', '==', userId)
-      .orderBy('timestamp', 'desc')
+    const query: any = { userId };
+    if (startDate || endDate) {
+      query.timestamp = {};
+      if (startDate) query.timestamp.$gte = new Date(startDate as string);
+      if (endDate) query.timestamp.$lte = new Date(endDate as string);
+    }
+
+    const sleepRecords = await Sleep.find(query)
+      .sort({ timestamp: -1 })
       .limit(Number(limit));
-
-    if (startDate) {
-      query = query.where('timestamp', '>=', new Date(startDate as string));
-    }
-    if (endDate) {
-      query = query.where('timestamp', '<=', new Date(endDate as string));
-    }
-
-    const snapshot = await query.get();
-    const sleepRecords = snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    }));
 
     res.json({ data: sleepRecords });
   } catch (error) {

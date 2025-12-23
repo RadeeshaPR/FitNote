@@ -1,11 +1,10 @@
 import { Response } from 'express';
 import { AuthRequest } from '../middleware/auth';
-import { db } from '../config/firebase';
-import { WalkingData } from '../models/types';
+import { Walking } from '../models/types';
 
 export const addWalkingData = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.uid;
+    const userId = req.user?.userId;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
@@ -13,20 +12,17 @@ export const addWalkingData = async (req: AuthRequest, res: Response): Promise<v
 
     const { steps, distance, calories, duration } = req.body;
 
-    const walkingData: Omit<WalkingData, 'id'> = {
+    const walkingData = await Walking.create({
       userId,
       steps,
       distance,
       calories,
       duration,
-      timestamp: new Date(),
-    };
-
-    const docRef = await db.collection('walkingData').add(walkingData);
+    });
 
     res.status(201).json({
       message: 'Walking data added',
-      data: { id: docRef.id, ...walkingData },
+      data: walkingData,
     });
   } catch (error) {
     console.error('Error adding walking data:', error);
@@ -36,7 +32,7 @@ export const addWalkingData = async (req: AuthRequest, res: Response): Promise<v
 
 export const getWalkingData = async (req: AuthRequest, res: Response): Promise<void> => {
   try {
-    const userId = req.user?.uid;
+    const userId = req.user?.userId;
     if (!userId) {
       res.status(401).json({ error: 'Unauthorized' });
       return;
@@ -44,24 +40,16 @@ export const getWalkingData = async (req: AuthRequest, res: Response): Promise<v
 
     const { startDate, endDate, limit = 30 } = req.query;
 
-    let query = db
-      .collection('walkingData')
-      .where('userId', '==', userId)
-      .orderBy('timestamp', 'desc')
+    const query: any = { userId };
+    if (startDate || endDate) {
+      query.timestamp = {};
+      if (startDate) query.timestamp.$gte = new Date(startDate as string);
+      if (endDate) query.timestamp.$lte = new Date(endDate as string);
+    }
+
+    const walkingRecords = await Walking.find(query)
+      .sort({ timestamp: -1 })
       .limit(Number(limit));
-
-    if (startDate) {
-      query = query.where('timestamp', '>=', new Date(startDate as string));
-    }
-    if (endDate) {
-      query = query.where('timestamp', '<=', new Date(endDate as string));
-    }
-
-    const snapshot = await query.get();
-    const walkingRecords = snapshot.docs.map((doc) => ({
-      id: doc.id,
-      ...doc.data(),
-    }));
 
     res.json({ data: walkingRecords });
   } catch (error) {
