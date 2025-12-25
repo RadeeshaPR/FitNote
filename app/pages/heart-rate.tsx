@@ -71,7 +71,7 @@ export default function HeartRateScreen() {
       </View>
       <View style={styles.characterContainer}>
             <Image
-              source={require('@/assets/images/heart_rate.png')}
+              source={require('@/assets/images/man.png')}
               style={styles.characterImage}
               resizeMode="contain"
             />
@@ -156,9 +156,9 @@ const styles = StyleSheet.create({
   },
   characterContainer: {
     position: 'absolute',
-    left: -10,
+    left: -55,
     bottom: 70,
-    width: 200,
+    width: 300,
     height: 600,
     justifyContent: 'flex-end',
     zIndex: 3,

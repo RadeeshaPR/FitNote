@@ -100,7 +100,7 @@ export default function SleepScreen() {
       {/* Character Image - Outside cardContainer */}
       <View style={styles.characterContainer}>
         <Image
-          source={require('@/assets/images/sleep.png')}
+          source={require('@/assets/images/sleeping.png')}
           style={styles.characterImage}
           resizeMode="contain"
         />
@@ -182,16 +182,16 @@ const styles = StyleSheet.create({
   },
   characterContainer: {
     position: 'absolute',
-    left: -40,
+    left: -135,
     bottom: 70,
-    width: 200,
+    width: 250,
     height: 600,
     justifyContent: 'flex-end',
     zIndex: 3,
   },
   characterImage: {
-    width: '150%',
-    height: '100%',
+    width: '180%',
+    height: '80%',
   },
   addSection: {
     position: 'absolute',

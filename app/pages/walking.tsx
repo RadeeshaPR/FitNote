@@ -100,7 +100,7 @@ export default function WalkingScreen() {
       {/* Character Image - Outside cardContainer */}
       <View style={styles.characterContainer}>
         <Image
-          source={require('@/assets/images/run.png')}
+          source={require('@/assets/images/walking.png')}
           style={styles.characterImage}
           resizeMode="contain"
         />
@@ -182,15 +182,15 @@ const styles = StyleSheet.create({
   },
   characterContainer: {
     position: 'absolute',
-    left: -15,
-    bottom:100,
-    width: 200,
+    left: -110,
+    bottom:90,
+    width: 350,
     height: 600,
     justifyContent: 'flex-end',
     zIndex: 3,
   },
   characterImage: {
-    width: '120%',
+    width: '110%',
     height: '100%',
   },
   addSection: {
