@@ -2,12 +2,12 @@ import { View, Text, StyleSheet, TouchableOpacity, Alert, ActivityIndicator } fr
 import { useRouter, useLocalSearchParams } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
-import { useAuth } from '@/contexts/AuthContext';
+import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext';
 
 export default function CompleteRegistrationScreen() {
   const router = useRouter();
   const params = useLocalSearchParams();
-  const { register } = useAuth();
+  const { register } = useFirebaseAuth();
   
   const [age, setAge] = useState(25);
   const [height, setHeight] = useState(180);
@@ -29,10 +29,8 @@ export default function CompleteRegistrationScreen() {
         return;
       }
 
-      await register({
+      await register(email, password, {
         name,
-        email,
-        password,
         gender,
         age,
         height,

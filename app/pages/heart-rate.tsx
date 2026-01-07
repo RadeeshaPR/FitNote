@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { healthAPI } from '@/services/api';
+import { createHealthRecord } from '@/services/firebaseService';
 
 export default function HeartRateScreen() {
   const router = useRouter();
@@ -17,15 +17,15 @@ export default function HeartRateScreen() {
       setHeartRate(rate);
       setNewRate('');
       
-      // Save to API
+      // Save to Firebase
       try {
         setIsSaving(true);
-        await healthAPI.createOrUpdateRecord({
+        await createHealthRecord({
           heartRate: { value: rate }
         });
         Alert.alert('Success', 'Heart rate updated!');
       } catch (error: any) {
-        Alert.alert('Error', error.response?.data?.message || 'Failed to save heart rate');
+        Alert.alert('Error', error.message || 'Failed to save heart rate');
       } finally {
         setIsSaving(false);
       }

@@ -1,22 +1,50 @@
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
+import { createHealthRecord } from '@/services/firebaseService';
 
 export default function WaterScreen() {
   const router = useRouter();
   const [waterAmount, setWaterAmount] = useState(1.5);
   const [customAmount, setCustomAmount] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
-  const addWater = (ml: number) => {
-    setWaterAmount(Number((waterAmount + ml / 1000).toFixed(2)));
+  const addWater = async (ml: number) => {
+    const newWaterAmount = Number((waterAmount + ml / 1000).toFixed(2));
+    setWaterAmount(newWaterAmount);
+    
+    // Save to Firebase
+    try {
+      setIsSaving(true);
+      await createHealthRecord({
+        water: { value: newWaterAmount, unit: 'liters' }
+      });
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Failed to save water data');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     if (customAmount && !isNaN(Number(customAmount))) {
-      setWaterAmount(Number((waterAmount + Number(customAmount) / 1000).toFixed(2)));
+      const newWaterAmount = Number((waterAmount + Number(customAmount) / 1000).toFixed(2));
+      setWaterAmount(newWaterAmount);
       setCustomAmount('');
+      
+      // Save to Firebase
+      try {
+        setIsSaving(true);
+        await createHealthRecord({
+          water: { value: newWaterAmount, unit: 'liters' }
+        });
+      } catch (error: any) {
+        Alert.alert('Error', error.message || 'Failed to save water data');
+      } finally {
+        setIsSaving(false);
+      }
     }
   };
 

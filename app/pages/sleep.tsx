@@ -1,22 +1,50 @@
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
+import { createHealthRecord } from '@/services/firebaseService';
 
 export default function SleepScreen() {
   const router = useRouter();
   const [sleepHours, setSleepHours] = useState(8);
   const [customTime, setCustomTime] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
-  const addTime = (minutes: number) => {
-    setSleepHours(Number((sleepHours + minutes / 60).toFixed(2)));
+  const addTime = async (minutes: number) => {
+    const newSleepHours = Number((sleepHours + minutes / 60).toFixed(2));
+    setSleepHours(newSleepHours);
+    
+    // Save to Firebase
+    try {
+      setIsSaving(true);
+      await createHealthRecord({
+        sleep: { value: newSleepHours, unit: 'hours' }
+      });
+    } catch (error: any) {
+      Alert.alert('Error', error.message || 'Failed to save sleep data');
+    } finally {
+      setIsSaving(false);
+    }
   };
 
-  const handleAdd = () => {
+  const handleAdd = async () => {
     if (customTime && !isNaN(Number(customTime))) {
-      setSleepHours(Number((sleepHours + Number(customTime) / 60).toFixed(2)));
+      const newSleepHours = Number((sleepHours + Number(customTime) / 60).toFixed(2));
+      setSleepHours(newSleepHours);
       setCustomTime('');
+      
+      // Save to Firebase
+      try {
+        setIsSaving(true);
+        await createHealthRecord({
+          sleep: { value: newSleepHours, unit: 'hours' }
+        });
+      } catch (error: any) {
+        Alert.alert('Error', error.message || 'Failed to save sleep data');
+      } finally {
+        setIsSaving(false);
+      }
     }
   };
 
