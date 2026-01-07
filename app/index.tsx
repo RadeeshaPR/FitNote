@@ -1,31 +1,13 @@
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { useFirebaseAuth } from '@/contexts/FirebaseAuthContext';
 
 export default function WelcomeScreen() {
   const router = useRouter();
-  const { user, isLoading } = useFirebaseAuth();
-
-  useEffect(() => {
-    // If user is already authenticated, go to tabs
-    if (!isLoading && user) {
-      router.replace('/(tabs)');
-    }
-  }, [user, isLoading]);
 
   const handleGetStarted = () => {
-    router.push('/pages/login');
+    router.replace('/(tabs)');
   };
-
-  if (isLoading) {
-    return (
-      <View style={[styles.container, { justifyContent: 'center', alignItems: 'center' }]}>
-        <Text>Loading...</Text>
-      </View>
-    );
-  }
 
   return (
     <View style={styles.container}>

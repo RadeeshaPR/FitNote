@@ -1,50 +1,22 @@
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { createHealthRecord } from '@/services/firebaseService';
 
 export default function WalkingScreen() {
   const router = useRouter();
   const [distance, setDistance] = useState(10);
   const [customAmount, setCustomAmount] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
 
-  const addDistance = async (amount: number) => {
-    const newDistance = distance + amount;
-    setDistance(newDistance);
-    
-    // Save to Firebase
-    try {
-      setIsSaving(true);
-      await createHealthRecord({
-        walking: { value: newDistance, unit: 'km' }
-      });
-    } catch (error: any) {
-      Alert.alert('Error', error.message || 'Failed to save walking data');
-    } finally {
-      setIsSaving(false);
-    }
+  const addDistance = (amount: number) => {
+    setDistance(distance + amount);
   };
 
-  const handleAdd = async () => {
+  const handleAdd = () => {
     if (customAmount && !isNaN(Number(customAmount))) {
-      const newDistance = distance + Number(customAmount);
-      setDistance(newDistance);
+      setDistance(distance + Number(customAmount));
       setCustomAmount('');
-      
-      // Save to Firebase
-      try {
-        setIsSaving(true);
-        await createHealthRecord({
-          walking: { value: newDistance, unit: 'km' }
-        });
-      } catch (error: any) {
-        Alert.alert('Error', error.message || 'Failed to save walking data');
-      } finally {
-        setIsSaving(false);
-      }
     }
   };
 

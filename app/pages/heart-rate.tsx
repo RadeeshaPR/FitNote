@@ -3,32 +3,18 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import { createHealthRecord } from '@/services/firebaseService';
 
 export default function HeartRateScreen() {
   const router = useRouter();
   const [heartRate, setHeartRate] = useState(78);
   const [newRate, setNewRate] = useState('');
-  const [isSaving, setIsSaving] = useState(false);
 
-  const handleChange = async () => {
+  const handleChange = () => {
     if (newRate && !isNaN(Number(newRate))) {
       const rate = Number(newRate);
       setHeartRate(rate);
       setNewRate('');
-      
-      // Save to Firebase
-      try {
-        setIsSaving(true);
-        await createHealthRecord({
-          heartRate: { value: rate }
-        });
-        Alert.alert('Success', 'Heart rate updated!');
-      } catch (error: any) {
-        Alert.alert('Error', error.message || 'Failed to save heart rate');
-      } finally {
-        setIsSaving(false);
-      }
+      Alert.alert('Success', 'Heart rate updated!');
     }
   };
 
@@ -61,9 +47,6 @@ export default function HeartRateScreen() {
             <Text style={styles.rateUnit}>bpm</Text>
           </View>
 
-          {/* Character Image */}
-          
-
           {/* Input Section */}
           <View style={styles.inputSection}>
             <TextInput
@@ -85,15 +68,16 @@ export default function HeartRateScreen() {
           </View>
         </View>
       </View>
+      
       <View style={styles.characterContainer}>
-            <Image
-              source={require('@/assets/images/man.png')}
-              style={styles.characterImage}
-              resizeMode="contain"
-            />
-          </View>
+        <Image
+          source={require('@/assets/images/man.png')}
+          style={styles.characterImage}
+          resizeMode="contain"
+        />
+      </View>
 
-      {/* Decorative Circle - Outside cardContainer */}
+      {/* Decorative Circle */}
       <View style={styles.decorativeCircle} />
     </View>
   );
@@ -112,13 +96,10 @@ const styles = StyleSheet.create({
     maxWidth: 400,
     flex: 1,
     height: '90%',
-    
-
     backgroundColor: '#FCE4EC',
     borderRadius: 30,
     position: 'relative',
     zIndex: 1,
-    
   },
   header: {
     flexDirection: 'row',
