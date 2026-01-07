@@ -1,18 +1,34 @@
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { Ionicons } from '@expo/vector-icons';
+import { healthAPI } from '@/services/api';
 
 export default function HeartRateScreen() {
   const router = useRouter();
   const [heartRate, setHeartRate] = useState(78);
   const [newRate, setNewRate] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
 
-  const handleChange = () => {
+  const handleChange = async () => {
     if (newRate && !isNaN(Number(newRate))) {
-      setHeartRate(Number(newRate));
+      const rate = Number(newRate);
+      setHeartRate(rate);
       setNewRate('');
+      
+      // Save to API
+      try {
+        setIsSaving(true);
+        await healthAPI.createOrUpdateRecord({
+          heartRate: { value: rate }
+        });
+        Alert.alert('Success', 'Heart rate updated!');
+      } catch (error: any) {
+        Alert.alert('Error', error.response?.data?.message || 'Failed to save heart rate');
+      } finally {
+        setIsSaving(false);
+      }
     }
   };
 
