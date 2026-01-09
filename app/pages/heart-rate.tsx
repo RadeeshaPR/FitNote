@@ -1,26 +1,82 @@
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, Alert } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, Alert, ActivityIndicator } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Ionicons } from '@expo/vector-icons';
+import heartRateService, { HeartRateAnalysis } from '@/services/heartRateService';
 
 export default function HeartRateScreen() {
   const router = useRouter();
   const [heartRate, setHeartRate] = useState(78);
   const [newRate, setNewRate] = useState('');
+  const [analysis, setAnalysis] = useState<HeartRateAnalysis | null>(null);
+  const [loading, setLoading] = useState(false);
 
-  const handleChange = () => {
+  // Load the latest heart rate on mount
+  useEffect(() => {
+    loadLatestHeartRate();
+  }, []);
+
+  const loadLatestHeartRate = async () => {
+    try {
+      const response = await heartRateService.getLatestHeartRate();
+      if (response.success && response.data) {
+        setHeartRate(response.data.bpm);
+        setAnalysis(response.data.analysis);
+      }
+    } catch (error) {
+      // No previous records, that's okay
+      console.log('No previous heart rate records');
+    }
+  };
+
+  const handleChange = async () => {
     if (newRate && !isNaN(Number(newRate))) {
       const rate = Number(newRate);
-      setHeartRate(rate);
-      setNewRate('');
-      Alert.alert('Success', 'Heart rate updated!');
+      
+      if (rate < 20 || rate > 250) {
+        Alert.alert('Invalid Value', 'Heart rate must be between 20 and 250 bpm.');
+        return;
+      }
+
+      setLoading(true);
+      
+      try {
+        // Save heart rate and get analysis from backend
+        const response = await heartRateService.saveHeartRate(rate);
+        
+        if (response.success) {
+          setHeartRate(rate);
+          setAnalysis(response.data.analysis);
+          setNewRate('');
+          
+          // Show analysis result
+          const statusEmoji = response.data.analysis.status === 'good' ? '✅' : 
+                            response.data.analysis.status === 'bad' ? '⚠️' : '📊';
+          
+          Alert.alert(
+            `${statusEmoji} ${response.data.analysis.category}`,
+            response.data.analysis.message,
+            [{ text: 'OK' }]
+          );
+        }
+      } catch (error: any) {
+        Alert.alert(
+          'Error',
+          error.message || 'Failed to save heart rate. Make sure the backend server is running.',
+          [{ text: 'OK' }]
+        );
+      } finally {
+        setLoading(false);
+      }
+    } else {
+      Alert.alert('Invalid Input', 'Please enter a valid heart rate number.');
     }
   };
 
   return (
     <View style={styles.container}>
-      <StatusBar style="dark" />
+      <StatusBar hidden />
       
       <View style={styles.cardContainer}>
         {/* Header */}
@@ -56,14 +112,20 @@ export default function HeartRateScreen() {
               value={newRate}
               onChangeText={setNewRate}
               keyboardType="numeric"
+              editable={!loading}
             />
             
             <TouchableOpacity
-              style={styles.changeButton}
+              style={[styles.changeButton, loading && styles.changeButtonDisabled]}
               onPress={handleChange}
               activeOpacity={0.8}
+              disabled={loading}
             >
-              <Text style={styles.changeButtonText}>Change</Text>
+              {loading ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.changeButtonText}>Change</Text>
+              )}
             </TouchableOpacity>
           </View>
         </View>
@@ -77,8 +139,24 @@ export default function HeartRateScreen() {
         />
       </View>
 
-      {/* Decorative Circle */}
-      <View style={styles.decorativeCircle} />
+      {/* Decorative Circle with Analysis */}
+      <View style={styles.decorativeCircle}>
+        {analysis && (
+          <View style={styles.analysisInCircle}>
+            <View style={[
+              styles.statusBadge, 
+              { backgroundColor: analysis.status === 'good' ? '#4CAF50' : 
+                                 analysis.status === 'bad' ? '#F44336' : '#FF9800' }
+            ]}>
+              <Text style={styles.statusText}>
+                {analysis.status === 'good' ? '✓ ' : analysis.status === 'bad' ? '⚠ ' : '● '}
+                {analysis.category}
+              </Text>
+            </View>
+            <Text style={styles.analysisMessage}>{analysis.message}</Text>
+          </View>
+        )}
+      </View>
     </View>
   );
 }
@@ -138,7 +216,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'baseline',
     justifyContent: 'center',
-    marginBottom: 50,
+    marginBottom: 20,
   },
   rateNumber: {
     fontSize: 80,
@@ -150,6 +228,30 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#E91E63',
     marginLeft: 5,
+  },
+  analysisContainer: {
+    paddingHorizontal: 20,
+    marginBottom: 30,
+    alignItems: 'center',
+    
+  },
+  statusBadge: {
+    paddingHorizontal: 20,
+    paddingVertical: 8,
+    borderRadius: 20,
+    marginBottom: 10,
+  },
+  statusText: {
+    color: '#FFFFFF',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+  analysisMessage: {
+    fontSize: 14,
+    color: '#C2185B',
+    textAlign: 'center',
+    lineHeight: 20,
+    fontWeight: '500',
   },
   characterContainer: {
     position: 'absolute',
@@ -167,7 +269,7 @@ const styles = StyleSheet.create({
   inputSection: {
     position: 'absolute',
     right: 10,
-    bottom: 320,
+    bottom: 280,
     alignItems: 'center',
     zIndex: 2,
   },
@@ -196,6 +298,10 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
+    minWidth: 120,
+  },
+  changeButtonDisabled: {
+    backgroundColor: '#F8BBD0',
   },
   changeButtonText: {
     color: '#FFFFFF',
@@ -212,5 +318,12 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 280,
     backgroundColor: '#F4C8A6',
     zIndex: 2,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingTop: 50,
+  },
+  analysisInCircle: {
+    alignItems: 'center',
+    paddingHorizontal: 100,
   },
 });
