@@ -2,13 +2,69 @@ import { StyleSheet, View, Text, ScrollView, TouchableOpacity } from 'react-nati
 import { StatusBar } from 'expo-status-bar';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
+import { useState, useEffect } from 'react';
+import { useFocusEffect } from '@react-navigation/native';
+import { useCallback } from 'react';
+import firebaseService from '@/services/firebaseService';
 
 export default function HomeScreen() {
   const router = useRouter();
+  const [heartRate, setHeartRate] = useState(78);
+  const [walking, setWalking] = useState(10);
+  const [sleep, setSleep] = useState(8);
+  const [water, setWater] = useState(1.5);
+  const [loading, setLoading] = useState(false);
+
+  // Load all health data
+  const loadHealthData = async () => {
+    try {
+      setLoading(true);
+      
+      // Load heart rate
+      const heartRateRecord = await firebaseService.getLatestHeartRate();
+      if (heartRateRecord) {
+        setHeartRate(heartRateRecord.bpm);
+      }
+
+      // Load walking
+      const walkingRecord = await firebaseService.getLatestWalking();
+      if (walkingRecord) {
+        setWalking(walkingRecord.distance);
+      }
+
+      // Load sleep
+      const sleepRecord = await firebaseService.getLatestSleep();
+      if (sleepRecord) {
+        setSleep(sleepRecord.hours);
+      }
+
+      // Load water
+      const waterRecord = await firebaseService.getLatestWater();
+      if (waterRecord) {
+        setWater(waterRecord.amount);
+      }
+    } catch (error) {
+      console.log('Error loading health data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Load data when screen comes into focus
+  useFocusEffect(
+    useCallback(() => {
+      loadHealthData();
+    }, [])
+  );
+
+  // Also load on mount
+  useEffect(() => {
+    loadHealthData();
+  }, []);
 
   return (
     <View style={styles.container}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" backgroundColor="transparent" translucent={true} />
       
       <ScrollView 
         style={styles.scrollView}
@@ -26,7 +82,7 @@ export default function HomeScreen() {
         {/* Today Section */}
         <View style={styles.todaySection}>
           <Text style={styles.todayText}>Today</Text>
-          <TouchableOpacity activeOpacity={0.7}>
+          <TouchableOpacity activeOpacity={0.7} onPress={loadHealthData}>
             <Ionicons name="refresh-outline" size={24} color="#7F8C8D" />
           </TouchableOpacity>
         </View>
@@ -44,7 +100,7 @@ export default function HomeScreen() {
               <Text style={styles.cardLabel}>Heart Rate</Text>
             </View>
             <View style={styles.cardValue}>
-              <Text style={[styles.valueNumber, styles.heartRateText]}>78</Text>
+              <Text style={[styles.valueNumber, styles.heartRateText]}>{heartRate}</Text>
               <Text style={[styles.valueUnit, styles.heartRateText]}>bpm</Text>
             </View>
           </TouchableOpacity>
@@ -60,7 +116,7 @@ export default function HomeScreen() {
               <Text style={styles.cardLabel}>Walking</Text>
             </View>
             <View style={styles.cardValue}>
-              <Text style={[styles.valueNumber, styles.walkingText]}>10</Text>
+              <Text style={[styles.valueNumber, styles.walkingText]}>{walking}</Text>
               <Text style={[styles.valueUnit, styles.walkingText]}>km</Text>
             </View>
           </TouchableOpacity>
@@ -76,7 +132,7 @@ export default function HomeScreen() {
               <Text style={styles.cardLabel}>Sleep</Text>
             </View>
             <View style={styles.cardValue}>
-              <Text style={[styles.valueNumber, styles.sleepText]}>8</Text>
+              <Text style={[styles.valueNumber, styles.sleepText]}>{sleep}</Text>
               <Text style={[styles.valueUnit, styles.sleepText]}>hrs</Text>
             </View>
           </TouchableOpacity>
@@ -92,7 +148,7 @@ export default function HomeScreen() {
               <Text style={styles.cardLabel}>Water</Text>
             </View>
             <View style={styles.cardValue}>
-              <Text style={[styles.valueNumber, styles.waterText]}>1.5</Text>
+              <Text style={[styles.valueNumber, styles.waterText]}>{water}</Text>
               <Text style={[styles.valueUnit, styles.waterText]}>liters</Text>
             </View>
           </TouchableOpacity>

@@ -11,7 +11,7 @@ export default function WelcomeScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar style="dark" />
+      <StatusBar style="light" backgroundColor="transparent" translucent={true} />
       
       {/* Doctor Image */}
       <View style={styles.imageContainer}>

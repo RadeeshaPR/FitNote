@@ -3,7 +3,13 @@ import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { useState, useEffect } from 'react';
 import { Ionicons } from '@expo/vector-icons';
-import heartRateService, { HeartRateAnalysis } from '@/services/heartRateService';
+import firebaseService from '@/services/firebaseService';
+
+interface HeartRateAnalysis {
+  status: 'good' | 'bad' | 'neutral';
+  category: string;
+  message: string;
+}
 
 export default function HeartRateScreen() {
   const router = useRouter();
@@ -19,10 +25,10 @@ export default function HeartRateScreen() {
 
   const loadLatestHeartRate = async () => {
     try {
-      const response = await heartRateService.getLatestHeartRate();
-      if (response.success && response.data) {
-        setHeartRate(response.data.bpm);
-        setAnalysis(response.data.analysis);
+      const record = await firebaseService.getLatestHeartRate();
+      if (record) {
+        setHeartRate(record.bpm);
+        setAnalysis(record.analysis);
       }
     } catch (error) {
       // No previous records, that's okay
@@ -42,28 +48,26 @@ export default function HeartRateScreen() {
       setLoading(true);
       
       try {
-        // Save heart rate and get analysis from backend
-        const response = await heartRateService.saveHeartRate(rate);
+        // Save heart rate to Firebase
+        const record = await firebaseService.saveHeartRate(rate);
         
-        if (response.success) {
-          setHeartRate(rate);
-          setAnalysis(response.data.analysis);
-          setNewRate('');
-          
-          // Show analysis result
-          const statusEmoji = response.data.analysis.status === 'good' ? '✅' : 
-                            response.data.analysis.status === 'bad' ? '⚠️' : '📊';
-          
-          Alert.alert(
-            `${statusEmoji} ${response.data.analysis.category}`,
-            response.data.analysis.message,
-            [{ text: 'OK' }]
-          );
-        }
+        setHeartRate(rate);
+        setAnalysis(record.analysis);
+        setNewRate('');
+        
+        // Show analysis result
+        const statusEmoji = record.analysis.status === 'good' ? '✅' : 
+                          record.analysis.status === 'bad' ? '⚠️' : '📊';
+        
+        Alert.alert(
+          `${statusEmoji} ${record.analysis.category}`,
+          record.analysis.message,
+          [{ text: 'OK' }]
+        );
       } catch (error: any) {
         Alert.alert(
           'Error',
-          error.message || 'Failed to save heart rate. Make sure the backend server is running.',
+          error.message || 'Failed to save heart rate. Please check your Firebase configuration.',
           [{ text: 'OK' }]
         );
       } finally {
@@ -76,14 +80,14 @@ export default function HeartRateScreen() {
 
   return (
     <View style={styles.container}>
-      <StatusBar hidden />
+      <StatusBar style="light" backgroundColor="transparent" translucent={true} />
       
       <View style={styles.cardContainer}>
         {/* Header */}
         <View style={styles.header}>
           <TouchableOpacity 
             style={styles.backButton}
-            onPress={() => router.back()}
+            onPress={() => router.push('/(tabs)')}
             activeOpacity={0.7}
           >
             <Ionicons name="chevron-back" size={28} color="#E91E63" />

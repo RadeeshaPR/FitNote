@@ -29,7 +29,7 @@ export default function SleepScreen() {
         <View style={styles.header}>
           <TouchableOpacity 
             style={styles.backButton}
-            onPress={() => router.back()}
+            onPress={() => router.push('/(tabs)')}
             activeOpacity={0.7}
           >
             <Ionicons name="chevron-back" size={28} color="#4CAF50" />
