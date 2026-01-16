@@ -1,23 +1,85 @@
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image } from 'react-native';
+import waterService from '@/services/waterService';
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { Ionicons } from '@expo/vector-icons';
+import { useEffect, useState } from 'react';
+import { ActivityIndicator, Alert, Image, Platform, StyleSheet, Text, TextInput, TouchableOpacity, View } from 'react-native';
 
 export default function WaterScreen() {
   const router = useRouter();
-  const [waterAmount, setWaterAmount] = useState(1.5);
+  const [waterAmount, setWaterAmount] = useState(0);
   const [customAmount, setCustomAmount] = useState('');
+  const [inputUnit, setInputUnit] = useState<'ml' | 'l'>('ml');
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    loadTodayWater();
+  }, []);
+
+  const loadTodayWater = async () => {
+    try {
+      setLoading(true);
+      const response = await waterService.getTodayWater();
+      setWaterAmount(Number(response.totals.totalLiters.toFixed(2)));
+    } catch (error) {
+      // No previous records or server unavailable; start from zero
+      console.log('Water load skipped:', error);
+      setWaterAmount(0);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const persistWater = async (ml: number) => {
+    if (saving) return;
+
+    try {
+      setSaving(true);
+      console.log('persistWater: Calling saveWater with ml:', ml);
+      const response = await waterService.saveWater(ml);
+      console.log('persistWater: Response received:', response);
+      setWaterAmount(Number(response.totals.totalLiters.toFixed(2)));
+      console.log('persistWater: Updated waterAmount to:', response.totals.totalLiters);
+    } catch (error: any) {
+      console.error('persistWater: Error occurred:', error);
+      Alert.alert('Error', error.message || 'Unable to save water intake.');
+    } finally {
+      setSaving(false);
+    }
+  };
 
   const addWater = (ml: number) => {
-    setWaterAmount(Number((waterAmount + ml / 1000).toFixed(2)));
+    console.log('addWater called with ml:', ml);
+    persistWater(ml);
   };
 
   const handleAdd = () => {
-    if (customAmount && !isNaN(Number(customAmount))) {
-      setWaterAmount(Number((waterAmount + Number(customAmount) / 1000).toFixed(2)));
-      setCustomAmount('');
+    if (saving) return;
+
+    const normalized = customAmount.replace(',', '.').trim();
+
+    if (!normalized) {
+      Alert.alert('Invalid input', 'Please enter a numeric amount in milliliters.');
+      return;
     }
+
+    const parsed = parseFloat(normalized);
+
+    if (!Number.isFinite(parsed)) {
+      Alert.alert('Invalid input', 'Please enter a numeric amount in milliliters.');
+      return;
+    }
+
+    const amountMl = inputUnit === 'l' ? Math.round(parsed * 1000) : Math.round(parsed);
+
+    if (amountMl <= 0 || amountMl > 5000) {
+      Alert.alert('Out of range', 'Amount must be between 1 and 5000 ml.');
+      return;
+    }
+
+    persistWater(amountMl);
+    setCustomAmount('');
   };
 
   return (
@@ -45,7 +107,7 @@ export default function WaterScreen() {
         <View style={styles.content}>
           {/* Water Display */}
           <View style={styles.waterDisplay}>
-            <Text style={styles.waterNumber}>{waterAmount}</Text>
+            <Text style={styles.waterNumber}>{loading ? '--' : waterAmount}</Text>
             <Text style={styles.waterUnit}>liters</Text>
           </View>
 
@@ -57,6 +119,7 @@ export default function WaterScreen() {
               style={styles.presetButton}
               onPress={() => addWater(50)}
               activeOpacity={0.7}
+              disabled={saving}
             >
               <Text style={styles.presetButtonText}>50 ml</Text>
             </TouchableOpacity>
@@ -65,6 +128,7 @@ export default function WaterScreen() {
               style={styles.presetButton}
               onPress={() => addWater(100)}
               activeOpacity={0.7}
+              disabled={saving}
             >
               <Text style={styles.presetButtonText}>100 ml</Text>
             </TouchableOpacity>
@@ -73,25 +137,50 @@ export default function WaterScreen() {
               style={styles.presetButton}
               onPress={() => addWater(250)}
               activeOpacity={0.7}
+              disabled={saving}
             >
               <Text style={styles.presetButtonText}>250 ml</Text>
             </TouchableOpacity>
 
             <TextInput
               style={styles.input}
-              placeholder="Enter Amount"
+              placeholder={`Enter Amount (${inputUnit === 'l' ? 'liters' : 'ml'})`}
               placeholderTextColor="#2196F3"
               value={customAmount}
               onChangeText={setCustomAmount}
-              keyboardType="numeric"
+              keyboardType={Platform.OS === 'ios' ? 'decimal-pad' : 'numeric'}
+              inputMode="decimal"
+              editable={!saving}
             />
+
+            <View style={styles.unitRow}>
+              <TouchableOpacity
+                style={[styles.unitButton, inputUnit === 'ml' && styles.unitButtonActive]}
+                onPress={() => setInputUnit('ml')}
+                disabled={saving}
+              >
+                <Text style={[styles.unitText, inputUnit === 'ml' && styles.unitTextActive]}>ml</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.unitButton, inputUnit === 'l' && styles.unitButtonActive]}
+                onPress={() => setInputUnit('l')}
+                disabled={saving}
+              >
+                <Text style={[styles.unitText, inputUnit === 'l' && styles.unitTextActive]}>liters</Text>
+              </TouchableOpacity>
+            </View>
             
             <TouchableOpacity
               style={styles.addButton}
               onPress={handleAdd}
               activeOpacity={0.8}
+              disabled={saving}
             >
-              <Text style={styles.addButtonText}>Add</Text>
+              {saving ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.addButtonText}>Add</Text>
+              )}
             </TouchableOpacity>
           </View>
         </View>
@@ -220,6 +309,31 @@ const styles = StyleSheet.create({
     color: '#2196F3',
     fontSize: 15,
     fontWeight: '500',
+  },
+  unitRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    width: '100%',
+    marginBottom: 12,
+  },
+  unitButton: {
+    flex: 1,
+    backgroundColor: '#BBDEFB',
+    borderRadius: 12,
+    paddingVertical: 10,
+    alignItems: 'center',
+    marginHorizontal: 4,
+  },
+  unitButtonActive: {
+    backgroundColor: '#2196F3',
+  },
+  unitText: {
+    color: '#2196F3',
+    fontSize: 14,
+    fontWeight: '600',
+  },
+  unitTextActive: {
+    color: '#FFFFFF',
   },
   input: {
     backgroundColor: '#BBDEFB',

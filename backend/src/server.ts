@@ -1,6 +1,7 @@
-import express, { Application, Request, Response } from 'express';
 import cors from 'cors';
+import express, { Application, Request, Response } from 'express';
 import heartRateRoutes from './routes/heartRateRoutes';
+import waterRoutes from './routes/waterRoutes';
 
 const app: Application = express();
 const PORT = process.env.PORT || 3000;
@@ -11,6 +12,7 @@ app.use(express.json());
 
 // Routes
 app.use('/api/heart-rate', heartRateRoutes);
+app.use('/api/water', waterRoutes);
 
 // Health check
 app.get('/api/health', (req: Request, res: Response) => {
@@ -21,6 +23,7 @@ app.get('/api/health', (req: Request, res: Response) => {
 const server = app.listen(PORT, () => {
   console.log(`🚀 Server is running on http://localhost:${PORT}`);
   console.log(`📊 Heart Rate API available at http://localhost:${PORT}/api/heart-rate`);
+  console.log(`💧 Water API available at http://localhost:${PORT}/api/water`);
   console.log(`🌐 Network: http://172.17.74.163:${PORT}/api/heart-rate`);
 });
 

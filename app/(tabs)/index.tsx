@@ -1,19 +1,19 @@
-import { StyleSheet, View, Text, ScrollView, TouchableOpacity } from 'react-native';
-import { StatusBar } from 'expo-status-bar';
-import { Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
-import { useState, useEffect } from 'react';
-import { useFocusEffect } from '@react-navigation/native';
-import { useCallback } from 'react';
 import firebaseService from '@/services/firebaseService';
+import waterService from '@/services/waterService';
+import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from '@react-navigation/native';
+import { useRouter } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { useCallback, useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
 export default function HomeScreen() {
   const router = useRouter();
   const [heartRate, setHeartRate] = useState(78);
   const [walking, setWalking] = useState(10);
   const [sleep, setSleep] = useState(8);
-  const [water, setWater] = useState(1.5);
-  const [loading, setLoading] = useState(false);
+  const [water, setWater] = useState<number | null>(null);
+  const [loading, setLoading] = useState(true);
 
   // Load all health data
   const loadHealthData = async () => {
@@ -39,9 +39,18 @@ export default function HomeScreen() {
       }
 
       // Load water
-      const waterRecord = await firebaseService.getLatestWater();
-      if (waterRecord) {
-        setWater(waterRecord.amount);
+      try {
+        const waterResponse = await waterService.getTodayWater();
+        if (waterResponse && waterResponse.totals) {
+          setWater(Number(waterResponse.totals.totalLiters.toFixed(2)));
+        }
+      } catch (error) {
+        console.log('Error loading water from backend:', error);
+        // Fallback to Firebase if backend fails
+        const waterRecord = await firebaseService.getLatestWater();
+        if (waterRecord) {
+          setWater(waterRecord.amount);
+        }
       }
     } catch (error) {
       console.log('Error loading health data:', error);
@@ -148,7 +157,7 @@ export default function HomeScreen() {
               <Text style={styles.cardLabel}>Water</Text>
             </View>
             <View style={styles.cardValue}>
-              <Text style={[styles.valueNumber, styles.waterText]}>{water}</Text>
+              <Text style={[styles.valueNumber, styles.waterText]}>{water === null ? '--' : water}</Text>
               <Text style={[styles.valueUnit, styles.waterText]}>liters</Text>
             </View>
           </TouchableOpacity>
