@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback } from 'react';
 import firebaseService from '@/services/firebaseService';
+import walkingService from '@/services/walkingService';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -26,10 +27,12 @@ export default function HomeScreen() {
         setHeartRate(heartRateRecord.bpm);
       }
 
-      // Load walking
-      const walkingRecord = await firebaseService.getLatestWalking();
-      if (walkingRecord) {
-        setWalking(walkingRecord.distance);
+      // Load step-based walking (auto-calculated distance)
+      const walkingData = await walkingService.getAllStepWalking('default');
+      if (walkingData.data && walkingData.data.length > 0) {
+        // Get the latest record
+        const latestWalking = walkingData.data[walkingData.data.length - 1];
+        setWalking(latestWalking.distance);
       }
 
       // Load sleep

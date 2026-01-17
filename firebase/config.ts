@@ -1,7 +1,9 @@
-import { initializeApp } from 'firebase/app';
-import { getFirestore } from 'firebase/firestore';
-import { getAuth } from 'firebase/auth';
+"use client";
+
 import { getAnalytics } from 'firebase/analytics';
+import { initializeApp } from 'firebase/app';
+import { getAuth } from 'firebase/auth';
+import { getFirestore } from 'firebase/firestore';
 import { Platform } from 'react-native';
 
 // Your web app's Firebase configuration
@@ -25,6 +27,17 @@ export const db = getFirestore(app);
 export const auth = getAuth(app);
 
 // Initialize Analytics (web only - React Native doesn't support Firebase Analytics web SDK)
-export const analytics = Platform.OS === 'web' ? getAnalytics(app) : null;
+// Lazy load analytics to avoid window is not defined error
+let analyticsInstance: any = null;
+
+if (Platform.OS === 'web' && typeof window !== 'undefined') {
+  try {
+    analyticsInstance = getAnalytics(app);
+  } catch (error) {
+    console.warn('Failed to initialize Firebase Analytics:', error);
+  }
+}
+
+export const analytics = analyticsInstance;
 
 export default app;
