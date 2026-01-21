@@ -25,6 +25,7 @@ export const db = getFirestore(app);
 export const auth = getAuth(app);
 
 // Initialize Analytics (web only - React Native doesn't support Firebase Analytics web SDK)
-export const analytics = Platform.OS === 'web' ? getAnalytics(app) : null;
+// Only initialize analytics on client-side where window is defined
+export const analytics = Platform.OS === 'web' && typeof window !== 'undefined' ? getAnalytics(app) : null;
 
 export default app;
