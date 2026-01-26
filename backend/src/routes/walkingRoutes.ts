@@ -1,14 +1,19 @@
 import { Router } from 'express';
 import {
+    deleteAllStepWalking,
     deleteAllWalking,
+    getActiveWalkingGoal,
+    getAllStepWalking,
     getAllWalking,
+    getAllWalkingGoals,
     getLatestWalking,
+    getStepWalkingStats,
     getWalkingStats,
     saveWalking,
     saveWalkingFromSteps,
-    getAllStepWalking,
-    getStepWalkingStats,
-    deleteAllStepWalking
+    startWalkingGoal,
+    stopWalkingGoal,
+    updateWalkingGoal
 } from '../controllers/walkingController';
 
 const router = Router();
@@ -41,5 +46,21 @@ router.get('/steps/stats', getStepWalkingStats);
 
 // DELETE /api/walking/steps/all - Delete all step-based walking records
 router.delete('/steps/all', deleteAllStepWalking);
+
+// Walking Goal Routes (Distance Tracking)
+// POST /api/walking/goals/start - Start a new walking goal with target distance
+router.post('/goals/start', startWalkingGoal);
+
+// PUT /api/walking/goals/update - Update current distance and check for completion
+router.put('/goals/update', updateWalkingGoal);
+
+// GET /api/walking/goals/active - Get the current active walking goal
+router.get('/goals/active', getActiveWalkingGoal);
+
+// GET /api/walking/goals - Get all walking goals (active and completed)
+router.get('/goals', getAllWalkingGoals);
+
+// POST /api/walking/goals/stop - Stop tracking a walking goal
+router.post('/goals/stop', stopWalkingGoal);
 
 export default router;

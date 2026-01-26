@@ -1,5 +1,5 @@
 import { Request, Response } from 'express';
-import { calculateCalories, calculateDistanceFromSteps, generateId, walkingDB, stepWalkingDB, WalkingRecord, StepBasedWalkingRecord } from '../models/walkingTypes';
+import { calculateCalories, calculateDistanceFromSteps, generateGoalId, generateId, metersToKm, StepBasedWalkingRecord, stepWalkingDB, walkingDB, WalkingGoal, walkingGoalsDB, WalkingRecord } from '../models/walkingTypes';
 
 /**
  * Save a new walking record
@@ -332,6 +332,257 @@ export const deleteAllStepWalking = (req: Request, res: Response) => {
     });
   } catch (error) {
     console.error('Error deleting step-based walking records:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Internal server error'
+    });
+  }
+};
+
+/**
+ * START WALKING GOAL
+ * Create a new walking goal with target distance
+ * Supports preset distances: 500m, 750m, 1000m or custom
+ */
+export const startWalkingGoal = (req: Request, res: Response) => {
+  try {
+    const { userId = 'default', targetDistance } = req.body;
+
+    if (targetDistance === undefined || targetDistance === null || typeof targetDistance !== 'number') {
+      return res.status(400).json({
+        success: false,
+        error: 'targetDistance is required and must be a number (in meters)'
+      });
+    }
+
+    if (targetDistance < 0) {
+      return res.status(400).json({
+        success: false,
+        error: 'targetDistance must be 0 or greater'
+      });
+    }
+
+    // Check if user already has an active goal
+    const activeGoal = walkingGoalsDB.find(g => g.userId === userId && g.isTracking && !g.isCompleted);
+    if (activeGoal) {
+      return res.status(400).json({
+        success: false,
+        error: 'User already has an active walking goal. Complete or stop the current goal first.'
+      });
+    }
+
+    const goal: WalkingGoal = {
+      id: generateGoalId(),
+      userId,
+      targetDistance,
+      currentDistance: 0,
+      isTracking: true,
+      isCompleted: false,
+      startTime: new Date().toISOString(),
+      createdAt: new Date().toISOString()
+    };
+
+    walkingGoalsDB.push(goal);
+
+    res.status(201).json({
+      success: true,
+      data: goal,
+      message: `Walking goal started! Target: ${metersToKm(targetDistance)} km`
+    });
+  } catch (error) {
+    console.error('Error starting walking goal:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Internal server error'
+    });
+  }
+};
+
+/**
+ * UPDATE WALKING GOAL
+ * Update current distance and check if goal is completed
+ * Called every few seconds from frontend
+ */
+export const updateWalkingGoal = (req: Request, res: Response) => {
+  try {
+    const { userId = 'default', goalId, currentDistance } = req.body;
+
+    if (!goalId || currentDistance === undefined) {
+      return res.status(400).json({
+        success: false,
+        error: 'goalId and currentDistance are required'
+      });
+    }
+
+    const goal = walkingGoalsDB.find(g => g.id === goalId && g.userId === userId);
+    if (!goal) {
+      return res.status(404).json({
+        success: false,
+        error: 'Walking goal not found'
+      });
+    }
+
+    if (!goal.isTracking) {
+      return res.status(400).json({
+        success: false,
+        error: 'This goal is not currently tracking'
+      });
+    }
+
+    // Update current distance
+    goal.currentDistance = currentDistance;
+
+    // Calculate progress percentage
+    const progressPercentage = (goal.currentDistance / goal.targetDistance) * 100;
+
+    // Check if goal is completed
+    if (goal.currentDistance >= goal.targetDistance) {
+      goal.isCompleted = true;
+      goal.isTracking = false;
+      goal.completedAt = new Date().toISOString();
+
+      res.status(200).json({
+        success: true,
+        data: goal,
+        isCompleted: true,
+        progressPercentage: 100,
+        message: 'Congratulations! Target distance completed 🎉'
+      });
+    } else {
+      res.status(200).json({
+        success: true,
+        data: goal,
+        isCompleted: false,
+        progressPercentage: Math.round(progressPercentage * 100) / 100,
+        message: `Progress: ${metersToKm(goal.currentDistance)} km / ${metersToKm(goal.targetDistance)} km`
+      });
+    }
+  } catch (error) {
+    console.error('Error updating walking goal:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Internal server error'
+    });
+  }
+};
+
+/**
+ * GET ACTIVE WALKING GOAL
+ * Get the current active walking goal for a user
+ */
+export const getActiveWalkingGoal = (req: Request, res: Response) => {
+  try {
+    const { userId = 'default' } = req.query;
+
+    const activeGoal = walkingGoalsDB.find(g => g.userId === userId && g.isTracking && !g.isCompleted);
+
+    if (!activeGoal) {
+      return res.status(404).json({
+        success: false,
+        error: 'No active walking goal found'
+      });
+    }
+
+    const progressPercentage = (activeGoal.currentDistance / activeGoal.targetDistance) * 100;
+
+    res.status(200).json({
+      success: true,
+      data: activeGoal,
+      progressPercentage: Math.round(progressPercentage * 100) / 100,
+      message: 'Active goal retrieved'
+    });
+  } catch (error) {
+    console.error('Error fetching active walking goal:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Internal server error'
+    });
+  }
+};
+
+/**
+ * GET ALL WALKING GOALS
+ * Get all walking goals for a user (active and completed)
+ */
+export const getAllWalkingGoals = (req: Request, res: Response) => {
+  try {
+    const { userId = 'default' } = req.query;
+
+    const goals = walkingGoalsDB.filter(g => g.userId === userId);
+
+    if (goals.length === 0) {
+      return res.status(200).json({
+        success: true,
+        data: [],
+        stats: {
+          totalGoals: 0,
+          completedGoals: 0,
+          activeGoals: 0,
+          totalTargetDistance: 0,
+          totalCompletedDistance: 0
+        },
+        message: 'No walking goals found'
+      });
+    }
+
+    const completedGoals = goals.filter(g => g.isCompleted);
+    const activeGoals = goals.filter(g => g.isTracking && !g.isCompleted);
+
+    const stats = {
+      totalGoals: goals.length,
+      completedGoals: completedGoals.length,
+      activeGoals: activeGoals.length,
+      totalTargetDistance: Math.round((goals.reduce((sum, g) => sum + g.targetDistance, 0) / 1000) * 100) / 100,
+      totalCompletedDistance: Math.round((completedGoals.reduce((sum, g) => sum + g.currentDistance, 0) / 1000) * 100) / 100
+    };
+
+    res.status(200).json({
+      success: true,
+      data: goals,
+      stats,
+      message: 'All walking goals retrieved'
+    });
+  } catch (error) {
+    console.error('Error fetching walking goals:', error);
+    res.status(500).json({
+      success: false,
+      error: 'Internal server error'
+    });
+  }
+};
+
+/**
+ * STOP WALKING GOAL
+ * Stop tracking a walking goal without completing it
+ */
+export const stopWalkingGoal = (req: Request, res: Response) => {
+  try {
+    const { userId = 'default', goalId } = req.body;
+
+    const goal = walkingGoalsDB.find(g => g.id === goalId && g.userId === userId);
+    if (!goal) {
+      return res.status(404).json({
+        success: false,
+        error: 'Walking goal not found'
+      });
+    }
+
+    if (!goal.isTracking) {
+      return res.status(400).json({
+        success: false,
+        error: 'This goal is already stopped'
+      });
+    }
+
+    goal.isTracking = false;
+
+    res.status(200).json({
+      success: true,
+      data: goal,
+      message: 'Walking goal stopped'
+    });
+  } catch (error) {
+    console.error('Error stopping walking goal:', error);
     res.status(500).json({
       success: false,
       error: 'Internal server error'
