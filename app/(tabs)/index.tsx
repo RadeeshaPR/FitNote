@@ -6,6 +6,7 @@ import { useState, useEffect } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { useCallback } from 'react';
 import firebaseService from '@/services/firebaseService';
+import waterService from '@/services/waterService';
 
 export default function HomeScreen() {
   const router = useRouter();
@@ -38,10 +39,10 @@ export default function HomeScreen() {
         setSleep(sleepRecord.hours);
       }
 
-      // Load water
-      const waterRecord = await firebaseService.getLatestWater();
-      if (waterRecord) {
-        setWater(waterRecord.amount);
+      // Load water - get today's total
+      const waterSummary = await waterService.getTodaySummary('default', 2500);
+      if (waterSummary) {
+        setWater(waterSummary.totalLiters);
       }
     } catch (error) {
       console.log('Error loading health data:', error);

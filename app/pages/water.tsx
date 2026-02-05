@@ -1,22 +1,70 @@
-import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, TextInput, Image, ActivityIndicator, Alert } from 'react-native';
 import { useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Ionicons } from '@expo/vector-icons';
+import waterService from '@/services/waterService';
 
 export default function WaterScreen() {
   const router = useRouter();
-  const [waterAmount, setWaterAmount] = useState(1.5);
+  const [waterAmount, setWaterAmount] = useState(0);
   const [customAmount, setCustomAmount] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [remainingMl, setRemainingMl] = useState(2500);
+  const [status, setStatus] = useState<'good' | 'bad'>('bad');
+  const TARGET_ML = 2500;
 
-  const addWater = (ml: number) => {
-    setWaterAmount(Number((waterAmount + ml / 1000).toFixed(2)));
+  // Fetch today's water data on mount
+  useEffect(() => {
+    fetchTodaySummary();
+  }, []);
+
+  const fetchTodaySummary = async () => {
+    try {
+      setLoading(true);
+      const summary = await waterService.getTodaySummary('default', TARGET_ML);
+      setWaterAmount(summary.totalLiters);
+      setRemainingMl(summary.remainingMl);
+      setStatus(summary.status);
+    } catch (error: any) {
+      console.error('Error fetching water summary:', error);
+      console.error('Error message:', error?.message);
+      console.error('Error stack:', error?.stack);
+      Alert.alert(
+        'Error Loading Data', 
+        `Failed to load water data from Firebase.\n\nDetails: ${error?.message || 'Unknown error'}\n\nPlease check:\n1. Internet connection\n2. Firebase configuration\n3. Firestore rules allow read access`
+      );
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const handleAdd = () => {
+  const addWater = async (ml: number) => {
+    try {
+      setLoading(true);
+      await waterService.saveWater(ml, 'default');
+      // Refresh the summary after adding
+      await fetchTodaySummary();
+    } catch (error: any) {
+      console.error('Error adding water:', error);
+      console.error('Error message:', error?.message);
+      Alert.alert(
+        'Error Saving Data',
+        `Failed to save water to Firebase.\n\nDetails: ${error?.message || 'Unknown error'}\n\nPlease check:\n1. Internet connection\n2. Firebase configuration\n3. Firestore rules allow write access`
+      );
+      setLoading(false);
+    }
+  };
+
+  const handleAdd = async () => {
     if (customAmount && !isNaN(Number(customAmount))) {
-      setWaterAmount(Number((waterAmount + Number(customAmount) / 1000).toFixed(2)));
-      setCustomAmount('');
+      const ml = Number(customAmount);
+      if (ml > 0 && ml <= 20000) {
+        await addWater(ml);
+        setCustomAmount('');
+      } else {
+        Alert.alert('Invalid Amount', 'Please enter a value between 1 and 20000 ml');
+      }
     }
   };
 
@@ -45,9 +93,26 @@ export default function WaterScreen() {
         <View style={styles.content}>
           {/* Water Display */}
           <View style={styles.waterDisplay}>
-            <Text style={styles.waterNumber}>{waterAmount}</Text>
-            <Text style={styles.waterUnit}>liters</Text>
+            {loading ? (
+              <ActivityIndicator size="large" color="#2196F3" />
+            ) : (
+              <>
+                <Text style={styles.waterNumber}>{waterAmount}</Text>
+                <Text style={styles.waterUnit}>liters</Text>
+              </>
+            )}
           </View>
+
+          {/* Status Message */}
+          {!loading && (
+            <View style={styles.statusContainer}>
+              <Text style={[styles.statusText, status === 'good' ? styles.statusGood : styles.statusBad]}>
+                {status === 'good' 
+                  ? '✅ Great! You reached your goal!' 
+                  : `💧 ${(remainingMl / 1000).toFixed(2)}L more to reach your goal`}
+              </Text>
+            </View>
+          )}
 
           {/* Add Water Section */}
           <View style={styles.addSection}>
@@ -55,24 +120,9 @@ export default function WaterScreen() {
             
             <TouchableOpacity
               style={styles.presetButton}
-              onPress={() => addWater(50)}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.presetButtonText}>50 ml</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.presetButton}
-              onPress={() => addWater(100)}
-              activeOpacity={0.7}
-            >
-              <Text style={styles.presetButtonText}>100 ml</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              style={styles.presetButton}
               onPress={() => addWater(250)}
               activeOpacity={0.7}
+              disabled={loading}
             >
               <Text style={styles.presetButtonText}>250 ml</Text>
             </TouchableOpacity>
@@ -90,8 +140,9 @@ export default function WaterScreen() {
               style={styles.addButton}
               onPress={handleAdd}
               activeOpacity={0.8}
+              disabled={loading}
             >
-              <Text style={styles.addButtonText}>Add</Text>
+              <Text style={styles.addButtonText}>{loading ? 'Adding...' : 'Add'}</Text>
             </TouchableOpacity>
           </View>
         </View>
@@ -179,6 +230,22 @@ const styles = StyleSheet.create({
     fontWeight: '500',
     color: '#2196F3',
     marginLeft: 5,
+  },
+  statusContainer: {
+    alignItems: 'center',
+    marginBottom: 20,
+    paddingHorizontal: 20,
+  },
+  statusText: {
+    fontSize: 14,
+    fontWeight: '600',
+    textAlign: 'center',
+  },
+  statusGood: {
+    color: '#4CAF50',
+  },
+  statusBad: {
+    color: '#FF9800',
   },
   characterContainer: {
     position: 'absolute',

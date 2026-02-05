@@ -19,3 +19,14 @@ let idCounter = 1;
 export const generateId = (): number => {
   return idCounter++;
 };
+
+export interface WaterRecord {
+  id: number;
+  userId: string;
+  // stored in milliliters
+  amountMl: number;
+  createdAt: string;
+}
+
+// In-memory water database
+export const waterDB: WaterRecord[] = [];
