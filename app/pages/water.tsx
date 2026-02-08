@@ -263,24 +263,25 @@ const styles = StyleSheet.create({
   },
   characterContainer: {
     position: 'absolute',
-    left: -20,
-    bottom: 30,
-    width: 200,
-    height: 600,
+    bottom: 50,
+    width: '100%',
+    height: 400,
     justifyContent: 'flex-end',
-    zIndex: 3,
+    alignItems: 'center', // Center horizontally
+    zIndex: 3, // In front
+    pointerEvents: 'none',
   },
   characterImage: {
-    width: '100%',
+    width: '80%',
     height: '100%',
+    resizeMode: "contain",
   },
   addSection: {
-    position: 'absolute',
-    right: 10,
-    bottom: 220,
+    // Removed absolute positioning
+    marginTop: 20,
+    width: '100%',
     alignItems: 'center',
-    zIndex: 2,
-    width: 200,
+    zIndex: 10,
   },
   addLabel: {
     fontSize: 16,

@@ -298,23 +298,25 @@ const styles = StyleSheet.create({
   },
   characterContainer: {
     position: "absolute",
-    left: -55,
-    bottom: 70,
-    width: 300,
-    height: 600,
-    justifyContent: "flex-end",
-    zIndex: 3,
+    bottom: 250, // Moved up to middle area
+    width: "100%",
+    height: 400, // Reduced height to fit better
+    justifyContent: "center",
+    alignItems: "center", // Centered horizontally
+    zIndex: 2, // Above the card
+    pointerEvents: "none", // Allow clicks through if needed
   },
   characterImage: {
     width: "100%",
     height: "100%",
+    opacity: 0.9,
   },
   inputSection: {
-    position: "absolute",
-    right: 10,
-    bottom: 280,
+    // Removed absolute positioning to put it at the top/flow
+    marginTop: 40,
     alignItems: "center",
-    zIndex: 2,
+    width: "100%",
+    zIndex: 10,
   },
   input: {
     backgroundColor: "#FADADD",
@@ -325,7 +327,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: 15,
     fontWeight: "500",
-    width: 200,
+    width: "80%", // Wider input
   },
   changeButton: {
     backgroundColor: "#E91E63",
@@ -341,7 +343,7 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 3.84,
     elevation: 5,
-    minWidth: 120,
+    minWidth: 150,
   },
   changeButtonDisabled: {
     backgroundColor: "#F8BBD0",

@@ -748,24 +748,25 @@ const styles = StyleSheet.create({
   },
   characterContainer: {
     position: "absolute",
-    left: isSmallScreen ? -120 : -135,
-    bottom: isSmallScreen ? 50 : 70,
-    width: isSmallScreen ? 220 : 250,
-    height: isSmallScreen ? 500 : 600,
+    bottom: 50, // Moved down to bottom area
+    width: "100%",
+    height: 300, // Reduced height significantly
     justifyContent: "flex-end",
-    zIndex: 3,
+    alignItems: "center",
+    zIndex: 4, // Higher than ground (ground is likely 2 or 3)
+    pointerEvents: "none",
   },
   characterImage: {
-    width: "180%",
-    height: "80%",
+    width: "80%", // Reduced width
+    height: "100%",
+    resizeMode: "contain",
   },
   addSection: {
-    position: "absolute",
-    right: isSmallScreen ? 5 : 10,
-    bottom: isSmallScreen ? 200 : 220,
+    // Removed absolute positioning to put it at the top/flow
+    marginTop: 20,
     alignItems: "center",
-    zIndex: 2,
-    width: isSmallScreen ? 180 : 200,
+    width: "100%",
+    zIndex: 10,
   },
   addLabel: {
     fontSize: 16,

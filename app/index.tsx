@@ -11,6 +11,7 @@ const { width } = Dimensions.get('window');
 export default function WelcomeScreen() {
   const router = useRouter();
   const { user, loading } = useAuth(); // Use auth
+  console.log('🟢 app/index: Rendering Welcome Screen. User:', user?.email, 'Loading:', loading);
 
   useEffect(() => {
     if (loading) return;

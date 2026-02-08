@@ -1,5 +1,5 @@
-import { Redirect, Tabs } from 'expo-router';
-import React from 'react';
+import { Tabs, useRouter } from 'expo-router';
+import React, { useEffect } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 
 import { HapticTab } from '@/components/haptic-tab';
@@ -11,17 +11,23 @@ import { useColorScheme } from '@/hooks/use-color-scheme';
 export default function TabLayout() {
   const colorScheme = useColorScheme();
   const { user, loading } = useAuth();
+  const router = useRouter();
 
-  if (loading) {
+  useEffect(() => {
+    if (!loading && !user) {
+      console.log('🔴 (tabs)/_layout: User is null, redirecting to /');
+      // Use replace directly, wrapped in immediate interaction or simple check
+      router.replace("/");
+    }
+  }, [user, loading]);
+
+  // While loading or if user is null (before redirect triggers), show loading or empty
+  if (loading || !user) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#FFFFFF' }}>
+        <ActivityIndicator size="large" color={Colors[colorScheme ?? 'light'].tint} />
       </View>
     );
-  }
-
-  if (!user) {
-    return <Redirect href="/" />;
   }
 
   return (

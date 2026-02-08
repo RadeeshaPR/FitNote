@@ -696,27 +696,29 @@ const styles = StyleSheet.create({
   // Modal and Others
   characterContainer: {
     position: 'absolute',
-    left: -110,
-    bottom: 90,
-    width: 350,
-    height: 600,
+    bottom: 100, // Moved up to fill space
+    width: '100%',
+    height: 350,
     justifyContent: 'flex-end',
-    zIndex: 20, // High Z-index but pointerEvents="none" handles responsiveness
+    alignItems: 'center',
+    zIndex: 2, // In front of ground
+    pointerEvents: 'none',
   },
   characterImage: {
-    width: '110%',
+    width: '80%',
     height: '100%',
+    resizeMode: "contain",
   },
   decorativeCircle: {
     position: 'absolute',
-    bottom: -30,
+    bottom: 0, // stick to bottom
     left: -60,
     right: -60,
     height: 280,
     borderTopLeftRadius: 280,
     borderTopRightRadius: 280,
     backgroundColor: '#F4C8A6',
-    zIndex: -1,
+    zIndex: 1, // Behind character but visible
   },
   modalOverlay: {
     flex: 1,
