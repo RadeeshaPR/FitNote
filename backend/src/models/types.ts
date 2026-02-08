@@ -3,13 +3,20 @@ export interface HeartRateRecord {
   userId: string;
   bpm: number;
   analysis: {
-    status: 'good' | 'bad' | 'neutral';
+    status: "good" | "bad" | "neutral";
     category: string;
     message: string;
     bpm: number;
     timestamp: string;
   };
   createdAt: string;
+}
+
+export interface SleepRecord {
+  id?: string;
+  hours: number;
+  quality?: string;
+  timestamp: string;
 }
 
 // In-memory database (for simplicity)
